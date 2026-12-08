@@ -18,6 +18,7 @@
     <Project Path="Folio.Plugins.MetadataEditor/Folio.Plugins.MetadataEditor.csproj" />
     <Project Path="Folio.Plugins.PluginManagement/Folio.Plugins.PluginManagement.csproj" />
     <Project Path="Folio.Plugins.Reader/Folio.Plugins.Reader.csproj" />
+    <Project Path="Folio.Plugins.Opds/Folio.Plugins.Opds.csproj" />
     <Project Path="Folio.TestPlugin/Folio.TestPlugin.csproj" />
     <Project Path="Folio/Folio.csproj" />
 </Solution>
