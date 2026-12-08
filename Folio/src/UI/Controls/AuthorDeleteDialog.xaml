@@ -1,0 +1,74 @@
+﻿<!-- src/UI/Controls/AuthorDeleteDialog.xaml -->
+<Window x:Class="Folio.UI.Controls.AuthorDeleteDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        SizeToContent="WidthAndHeight"
+        MinWidth="420" MaxWidth="520"
+        KeyDown="Window_KeyDown">
+
+    <Border Padding="20" Background="White" BorderBrush="#DDDDDD" BorderThickness="1"
+            MouseLeftButtonDown="DragArea_MouseLeftButtonDown">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.25" />
+        </Border.Effect>
+
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Image x:Name="IconImage" Width="28" Height="28" Margin="0,0,12,0" VerticalAlignment="Top" />
+                <StackPanel MaxWidth="420">
+                    <TextBlock x:Name="TitleText" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="12.5" Foreground="#424242" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Scrollable region: keeps the header and action buttons always visible
+                 even when the safe/risky co-author lists are too long to fit. -->
+            <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <!-- Safe co-authors: auto-included, informational only -->
+                    <Border x:Name="SafePanel" Background="#F5F5F5" CornerRadius="4" Padding="10,8" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Will also be deleted (no other books):"
+                                       FontSize="11.5" FontWeight="SemiBold" Foreground="#616161" Margin="0,0,0,6" />
+                            <ItemsControl x:Name="SafeList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock FontSize="12" Margin="0,1" Text="{Binding}" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Risky co-authors: opt-in via checkbox, warns about unrelated books -->
+                    <Border x:Name="RiskyPanel" Background="#FFF3E0" CornerRadius="4" Padding="10,8" Margin="0,0,0,2">
+                        <StackPanel>
+                            <TextBlock Text="Have other, unrelated books — select to delete entirely:"
+                                       FontSize="11.5" FontWeight="SemiBold" Foreground="#E65100"
+                                       TextWrapping="Wrap" Margin="0,0,0,6" />
+                            <ItemsControl x:Name="RiskyList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Margin="0,2" Content="{Binding Label}" IsChecked="{Binding IsSelected}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button x:Name="CancelButton" Content="Cancel" Width="84" Height="28" Margin="0,0,8,0"
+                        IsCancel="True" Click="Cancel_Click" />
+                <Button x:Name="ConfirmButton" Content="Delete" Width="84" Height="28"
+                        Foreground="White" BorderThickness="0" Click="Confirm_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

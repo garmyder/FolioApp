@@ -1,0 +1,7 @@
+{
+  "id": "folio.test-plugin",
+  "name": "Folio Test Plugin",
+  "version": "1.0.0",
+  "entryAssembly": "Folio.TestPlugin.dll",
+  "minHostApiVersion": "1.0.0"
+}

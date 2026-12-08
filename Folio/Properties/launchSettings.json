@@ -1,0 +1,10 @@
+﻿{
+  "profiles": {
+    "Folio": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "FOLIO_MODULES_DIR": "D:\\projects\\c#\\Folio.Formats"
+      }
+    }
+  }
+}

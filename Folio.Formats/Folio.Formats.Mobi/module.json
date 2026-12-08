@@ -1,0 +1,8 @@
+﻿{
+  "Id": "folio.formats.mobi",
+  "Name": "MOBI / AZW / AZW3",
+  "Version": "1.0.0",
+  "EntryAssembly": "Folio.Formats.Mobi.dll",
+  "EntryType": "Folio.Formats.Mobi.MobiFormatModule",
+  "MinFormatApiVersion": "1.0.0"
+}

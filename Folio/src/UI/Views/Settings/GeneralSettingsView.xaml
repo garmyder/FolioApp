@@ -1,0 +1,18 @@
+<!-- src/UI/Views/Settings/GeneralSettingsView.xaml -->
+<UserControl x:Class="Folio.UI.Views.Settings.GeneralSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Folio.UI.ViewModels.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:GeneralSettingsVm, IsDesignTimeCreatable=False}">
+
+    <StackPanel>
+        <!-- Section heading -->
+        <TextBlock Text="General"
+                   FontSize="16" FontWeight="SemiBold"
+                   Foreground="#1A1A1A"
+                   Margin="0,0,0,20" />
+    </StackPanel>
+</UserControl>

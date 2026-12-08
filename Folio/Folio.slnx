@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/Folio.Formats/">
+    <Project Path="../Folio.Formats/Folio.Formats.Abstractions/Folio.Formats.Abstractions.csproj" />
+    <Project Path="../Folio.Formats/Folio.Formats.Epub/Folio.Formats.Epub.csproj" />
+    <Project Path="../Folio.Formats/Folio.Formats.Fb2/Folio.Formats.Fb2.csproj" />
+    <Project Path="../Folio.Formats/Folio.Formats.Mobi/Folio.Formats.Mobi.csproj" />
+    <Project Path="../Folio.Formats/Folio.Formats.Pdf/Folio.Formats.Pdf.csproj" />
+  </Folder>
+  <Project Path="../Folio.Contracts/Folio.Contracts.csproj" />
+  <Project Path="../Folio.Naming/Folio.Naming.csproj" />
+  <Project Path="../Folio.PluginApi/Folio.PluginApi.csproj" />
+  <Project Path="../Folio.PluginHost/Folio.PluginHost.csproj" />
+  <Project Path="../Folio.Plugins.Converter/Folio.Plugins.Converter.csproj">
+    <BuildDependency Project="../Folio.Contracts/Folio.Contracts.csproj" />
+    <BuildDependency Project="../Folio.PluginApi/Folio.PluginApi.csproj" />
+  </Project>
+  <Project Path="../Folio.Plugins.FileOrganizer/Folio.Plugins.FileOrganizer.csproj" />
+  <Project Path="../Folio.Plugins.MetadataEditor/Folio.Plugins.MetadataEditor.csproj" />
+  <Project Path="../Folio.Plugins.Opds/Folio.Plugins.Opds.csproj" />
+  <Project Path="../Folio.Plugins.PluginManagement/Folio.Plugins.PluginManagement.csproj" />
+  <Project Path="../Folio.Plugins.Reader/Folio.Plugins.Reader.csproj" />
+  <Project Path="../Folio.TestPlugin/Folio.TestPlugin.csproj" />
+  <Project Path="Folio.csproj" />
+</Solution>

@@ -1,0 +1,28 @@
+﻿<Application x:Class="Folio.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Folio.UI.Converters"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:GroupIsCheckedConverter x:Key="GroupIsChecked" />
+        <converters:EnumToBoolConverter x:Key="EnumToBool" />
+        <converters:EnumEqualsConverter x:Key="EnumEquals" />
+        <converters:NullToBoolConverter x:Key="NullToBool" />
+        <converters:StringToBoolConverter x:Key="StringToBool" />
+        <converters:BytesToImageConverter x:Key="BytesToImage" />
+        <converters:IsNotNullConverter x:Key="IsNotNull" />
+        <converters:NullToCollapsedConverter x:Key="NullToCollapsed" />
+        <converters:BoolToReadTextConverter x:Key="BoolToReadText" />
+        <converters:BoolToFontWeightConverter x:Key="BoolToFontWeight" />
+        <converters:BoolToLeafBrushConverter x:Key="BoolToLeafBrush" />
+        <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility" />
+        <converters:GridLengthConverter x:Key="GridLengthConverter" />
+        <converters:SeverityToBrushConverter x:Key="SeverityToBrushConverter" />
+
+        <Style TargetType="Window">
+            <Setter Property="Icon" Value="pack://application:,,,/Assets/Icons/folio.ico" />
+        </Style>
+    </Application.Resources>
+
+</Application>

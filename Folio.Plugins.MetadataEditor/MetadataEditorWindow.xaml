@@ -1,0 +1,103 @@
+﻿<!-- Folio.Plugins.MetadataEditor/MetadataEditorWindow.xaml -->
+<Window x:Class="Folio.Plugins.MetadataEditor.MetadataEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:local="clr-namespace:Folio.Plugins.MetadataEditor"
+        mc:Ignorable="d"
+        Title="Edit Metadata"
+        Height="680" Width="480"
+        WindowStartupLocation="Manual"
+        ResizeMode="CanResizeWithGrip"
+        ShowInTaskbar="False"
+        d:DataContext="{d:DesignInstance Type=local:MetadataEditorVm, IsDesignTimeCreatable=False}">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- 0  header -->
+            <RowDefinition Height="Auto" />  <!-- 1  Title label -->
+            <RowDefinition Height="Auto" />  <!-- 2  Title box -->
+            <RowDefinition Height="Auto" />  <!-- 3  Authors label -->
+            <RowDefinition Height="Auto" />  <!-- 4  Authors box -->
+            <RowDefinition Height="Auto" />  <!-- 5  Genres label -->
+            <RowDefinition Height="Auto" />  <!-- 6  Genres box -->
+            <RowDefinition Height="Auto" />  <!-- 7  Language label -->
+            <RowDefinition Height="Auto" />  <!-- 8  Language box -->
+            <RowDefinition Height="Auto" />  <!-- 9  Series label -->
+            <RowDefinition Height="Auto" />  <!-- 10 Series row -->
+            <RowDefinition Height="Auto" />  <!-- 11 Date label -->
+            <RowDefinition Height="Auto" />  <!-- 12 Date box -->
+            <RowDefinition Height="Auto" />  <!-- 13 Annotation label -->
+            <RowDefinition Height="*" />     <!-- 14 Annotation box -->
+            <RowDefinition Height="Auto" />  <!-- 15 error -->
+            <RowDefinition Height="Auto" />  <!-- 16 buttons -->
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="{Binding HeaderText}" Margin="0,0,0,10" TextWrapping="Wrap" />
+
+        <TextBlock Grid.Row="1" Text="Title" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBox Grid.Row="2" Text="{Binding TitleText, UpdateSourceTrigger=PropertyChanged}"
+                 Height="22" IsEnabled="{Binding IsTitleShared}" Padding="4, 2" Margin="0,0,0,10" />
+
+        <TextBlock Grid.Row="3" Text="Authors (read-only — rename via the Authors tab)"
+                   FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBox Grid.Row="4" Text="{Binding AuthorsDisplay}" IsReadOnly="True"
+                 AcceptsReturn="True" Height="50" TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto" Background="#F5F5F5" Padding="4" Margin="0,0,0,10" />
+
+        <TextBlock Grid.Row="5" Text="Genres (comma-separated)" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBox Grid.Row="6" Text="{Binding GenresText, UpdateSourceTrigger=PropertyChanged}"
+                 Height="22" IsEnabled="{Binding IsGenresShared}" Padding="4, 2" Margin="0,0,0,10" />
+
+        <TextBlock Grid.Row="7" Text="Language" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBox Grid.Row="8" Text="{Binding LanguageText, UpdateSourceTrigger=PropertyChanged}"
+                 Height="22" IsEnabled="{Binding IsLanguageShared}" Padding="4, 2" Margin="0,0,0,10" />
+
+        <TextBlock Grid.Row="9" Text="Series name / number" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <Grid Grid.Row="10" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="80" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding SeriesNameText, UpdateSourceTrigger=PropertyChanged}"
+                     Height="22" IsEnabled="{Binding IsSeriesNameShared}" Padding="4, 2" Margin="0,0,6,0" />
+            <TextBox Grid.Column="1" Text="{Binding SeriesNumberText, UpdateSourceTrigger=PropertyChanged}"
+                     Height="22" IsEnabled="{Binding IsSeriesNumberShared}" Padding="4, 2" />
+        </Grid>
+
+        <TextBlock Grid.Row="11" Text="Publication Date"
+                   FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBox Grid.Row="12" Text="{Binding DateText, UpdateSourceTrigger=PropertyChanged}"
+                 Height="22" IsEnabled="{Binding IsDateShared}" Padding="4, 2" Margin="0,0,0,10" />
+
+        <TextBlock Grid.Row="13" Text="Annotation (read-only)" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBox Grid.Row="14" Text="{Binding AnnotationText}" IsReadOnly="True"
+                 AcceptsReturn="True" TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto" Background="#F5F5F5" Padding="4" Margin="0,0,0,10" />
+
+        <TextBlock Grid.Row="15" Text="{Binding ErrorMessage}"
+                   Foreground="#C62828" TextWrapping="Wrap" Margin="0,0,0,8"
+                   Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+        <Grid Grid.Row="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Content="Load Cover" Command="{Binding LoadCoverCommand}" Width="80" Height="20" Padding="8,0" />
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Save" Command="{Binding SaveCommand}" IsDefault="True"
+                        Width="80" Height="20" Padding="8,0" Margin="0,0,8,0" />
+                <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True"
+                        Width="80" Height="20" Padding="8,0" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

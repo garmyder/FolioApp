@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>14</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Folio.Formats.Fb2</RootNamespace>
+        <Version>1.0.0</Version>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Private="false": the host already owns the contract assembly, the module must not ship a second copy. -->
+        <ProjectReference Include="..\Folio.Formats.Abstractions\Folio.Formats.Abstractions.csproj" Private="false"/>
+        <Compile Include="..\Shared\*.cs" LinkBase="Shared"/>
+    </ItemGroup>
+
+    <!-- Drops the module (dll + manifest) into the host's modules folder after every build. -->
+    <Target Name="DeployModule" AfterTargets="Build">
+        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json" DestinationFolder="$(ModulesDirectory)\fb2"/>
+    </Target>
+
+</Project>

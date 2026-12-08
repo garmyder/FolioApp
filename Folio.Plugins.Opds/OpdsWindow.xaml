@@ -1,0 +1,35 @@
+<!-- Folio.Plugins.Opds/OpdsWindow.xaml -->
+<Window x:Class="Folio.Plugins.Opds.OpdsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:local="clr-namespace:Folio.Plugins.Opds"
+        mc:Ignorable="d"
+        Title="OPDS"
+        Height="680" Width="1000" MinHeight="460" MinWidth="780"
+        WindowStartupLocation="Manual"
+        ResizeMode="CanResizeWithGrip"
+        ShowInTaskbar="True"
+        d:DataContext="{d:DesignInstance Type=local:OpdsWindowVm, IsDesignTimeCreatable=False}">
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Tab order matters: OpdsWindowVm refers to the Settings tab by its index (1) -->
+        <TabControl Grid.Row="0" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+            <TabItem Header="Catalog" Padding="14,3">
+                <local:OpdsCatalogView DataContext="{Binding Catalog}" />
+            </TabItem>
+            <TabItem Header="Settings" Padding="14,3">
+                <local:OpdsSettingsView DataContext="{Binding Settings}" />
+            </TabItem>
+        </TabControl>
+
+        <Button Grid.Row="1" Content="Close" IsCancel="True" Click="OnCloseClick"
+                HorizontalAlignment="Right" Width="80" Height="20" Margin="0,10,0,0" />
+    </Grid>
+</Window>

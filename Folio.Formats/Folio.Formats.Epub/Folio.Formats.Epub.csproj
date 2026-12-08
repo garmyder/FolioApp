@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>14</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+
+        <!-- Fallback keeps the project deployable even without the solution-level Directory.Build.props. -->
+        <ModulesDirectory Condition="'$(ModulesDirectory)' == ''">$(MSBuildThisFileDirectory)..\artifacts\modules</ModulesDirectory>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- The contract assembly is provided by the host and must not be copied next to the module. -->
+        <ProjectReference Include="..\Folio.Formats.Abstractions\Folio.Formats.Abstractions.csproj" Private="false" />
+
+        <!-- Source shared by the modules: compiled into each of them, so there is no runtime dependency between modules. -->
+        <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+        <Compile Include="..\Shared\Markup\*.cs" LinkBase="Shared\Markup" />
+        <Compile Include="..\Shared\Epub\*.cs" LinkBase="Shared\Epub" />
+        <Compile Update="..\Shared\Epub\EpubArchive.cs">
+          <LinkBase>Shared\</LinkBase>
+          <Link>Shared\Epub\EpubArchive.cs</Link>
+        </Compile>
+        <Compile Update="..\Shared\Epub\EpubPackage.cs">
+          <LinkBase>Shared\</LinkBase>
+          <Link>Shared\Epub\EpubPackage.cs</Link>
+        </Compile>
+        <Compile Update="..\Shared\Epub\EpubTocReader.cs">
+          <LinkBase>Shared\</LinkBase>
+          <Link>Shared\Epub\EpubTocReader.cs</Link>
+        </Compile>
+    </ItemGroup>
+
+    <Target Name="DeployModule" AfterTargets="Build">
+        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json"
+              DestinationFolder="$(ModulesDirectory)\epub" />
+    </Target>
+
+</Project>

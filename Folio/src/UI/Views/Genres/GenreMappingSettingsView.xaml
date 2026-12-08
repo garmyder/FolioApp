@@ -1,0 +1,225 @@
+<!-- src/UI/Views/GenreMappingSettingsView.xaml -->
+<UserControl x:Class="Folio.UI.Views.Genres.GenreMappingSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Folio.UI.ViewModels.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:GenreMappingSettingsVm, IsDesignTimeCreatable=False}">
+
+    <UserControl.Resources>
+        <!-- Inverts bool → Visibility: True=Collapsed, False=Visible -->
+        <Style x:Key="HideWhenTrue" TargetType="FrameworkElement">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasRows}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasRows}" Value="False">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Green row background when genre is verified -->
+        <Style x:Key="VerifiedRowStyle" TargetType="DataGridRow">
+            <Style.Triggers>
+                <DataTrigger d:DataContext="{d:DesignInstance Type=vm:GenreMappingRowVm}"
+                             Binding="{Binding IsVerified}"
+                             Value="True">
+                    <Setter Property="Background" Value="#F0FFF4" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Section heading -->
+        <TextBlock Grid.Row="0"
+                   Text="Genre Mapping"
+                   FontSize="16" FontWeight="SemiBold"
+                   Foreground="#1A1A1A"
+                   Margin="0,0,0,12" />
+
+        <!-- Loading overlay -->
+        <Border Grid.Row="1"
+                Panel.ZIndex="10"
+                Background="#88FFFFFF"
+                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <ProgressBar IsIndeterminate="True" Width="160" Height="4" Margin="0,0,0,8" />
+                <TextBlock Text="Loading…" Foreground="#555" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Empty state: shown when HasRows = false -->
+        <Border Grid.Row="1"
+                Background="#F9F9F9"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="24,32"
+                Style="{StaticResource HideWhenTrue}">
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock Text="✅" FontSize="40" Opacity="0.5"
+                           HorizontalAlignment="Center" Margin="0,0,0,12" />
+                <TextBlock Text="No unrecognized genres"
+                           FontSize="14" FontWeight="SemiBold"
+                           Foreground="#757575"
+                           HorizontalAlignment="Center" Margin="0,0,0,6" />
+                <TextBlock Text="All genres in your library are recognized."
+                           Foreground="#9E9E9E"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Genre editor DataGrid: shown when HasRows = true -->
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Rows}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserReorderColumns="False"
+                  CanUserSortColumns="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="#EEEEEE"
+                  BorderThickness="1"
+                  BorderBrush="#DDDDDD"
+                  VirtualizingPanel.IsVirtualizing="False"
+                  RowStyle="{StaticResource VerifiedRowStyle}"
+                  Visibility="{Binding HasRows, Converter={StaticResource BoolToVisibility}}">
+
+            <DataGrid.Resources>
+                <!-- Underlined text-link appearance, matching the "Clear" links used in the Books tab filters -->
+                <Style x:Key="ClearLinkButtonStyle" TargetType="Button">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="Foreground" Value="#1565C0" />
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="Button">
+                                <TextBlock Text="{TemplateBinding Content}"
+                                           TextDecorations="Underline"
+                                           Foreground="{TemplateBinding Foreground}" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </DataGrid.Resources>
+
+            <DataGrid.Columns>
+
+                <!-- Code (read-only) — TextBlock, not Label: Label.Content runs through AccessText and
+         silently eats a literal underscore as a mnemonic marker. -->
+                <DataGridTemplateColumn Header="Code" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Code}"
+                                       VerticalAlignment="Center"
+                                       Padding="6,0"
+                                       FontFamily="Consolas"
+                                       Foreground="#333" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Alias toggle -->
+                <DataGridTemplateColumn Header="Alias" Width="40">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:GenreMappingRowVm}">
+                            <CheckBox IsChecked="{Binding IsAliasMode}"
+                                      Checked="AliasCheckBox_CheckedChanged"
+                                      Unchecked="AliasCheckBox_CheckedChanged"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Parent genre — only relevant in "new genre" mode -->
+                <DataGridTemplateColumn Header="Parent Genre" Width="154">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:GenreMappingRowVm}">
+                            <ComboBox ItemsSource="{Binding DataContext.AvailableParents,
+                              RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                      SelectedItem="{Binding SelectedParent, UpdateSourceTrigger=PropertyChanged}"
+                                      DisplayMemberPath="DisplayName"
+                                      IsEnabled="{Binding IsNewGenreMode}"
+                                      Margin="4,2"
+                                      BorderThickness="1" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Language selector -->
+                <DataGridTemplateColumn Header="Language" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:GenreMappingRowVm}">
+                            <ComboBox ItemsSource="{Binding DataContext.AvailableLanguages,
+                              RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                      SelectedItem="{Binding SelectedLanguage}"
+                                      DisplayMemberPath="Code"
+                                      IsEnabled="{Binding IsNewGenreMode}"
+                                      SelectionChanged="LanguageComboBox_SelectionChanged"
+                                      Margin="4,2"
+                                      BorderThickness="1" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Translation text box -->
+                <DataGridTemplateColumn Header="Translation" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:GenreMappingRowVm}">
+                            <TextBox Text="{Binding CurrentTranslationName, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding IsNewGenreMode}"
+                                     Margin="4,2"
+                                     BorderThickness="1"
+                                     VerticalContentAlignment="Center"
+                                     Padding="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Alias target — TextBlock inside the Button for the same AccessText reason as Code -->
+                <DataGridTemplateColumn Header="Alias Of" Width="180">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:GenreMappingRowVm}">
+                            <Button IsEnabled="{Binding IsAliasMode}"
+                                    PreviewMouseLeftButtonDown="ChooseAliasTargetButton_PreviewMouseLeftButtonDown"
+                                    HorizontalContentAlignment="Left"
+                                    Margin="4,2"
+                                    Padding="6,2">
+                                <TextBlock Text="{Binding AliasTarget.Code, TargetNullValue='Choose target…'}" />
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Clear: resets a mistakenly-filled row -->
+                <DataGridTemplateColumn Header="" Width="46">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type vm:GenreMappingRowVm}">
+                            <Button Content="Clear"
+                                    Style="{StaticResource ClearLinkButtonStyle}"
+                                    PreviewMouseLeftButtonDown="ClearRowButton_PreviewMouseLeftButtonDown"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
