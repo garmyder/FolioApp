@@ -1,0 +1,33 @@
+<!-- Folio.Formats.Pdf/Folio.Formats.Pdf.csproj -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>14</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Folio.Formats.Pdf</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="UglyToad.PdfPig" Version="1.7.0-custom-5" />
+        <!-- Private="false": the host already owns the contract assembly, the module must not ship a second copy. -->
+        <ProjectReference Include="..\Folio.Formats.Abstractions\Folio.Formats.Abstractions.csproj" Private="false" />
+    </ItemGroup>
+
+    <!-- Embeds PdfPig assemblies into the module dll; the resource name equals the file name (see EmbeddedDependencyResolver). -->
+    <Target Name="EmbedPdfPig" DependsOnTargets="ResolveReferences" BeforeTargets="AssignTargetPaths">
+        <ItemGroup>
+            <EmbeddedResource Include="@(ReferencePath)"
+                              Condition="$([System.String]::Copy('%(Filename)').StartsWith('UglyToad.PdfPig'))"
+                              LogicalName="%(Filename)%(Extension)" />
+        </ItemGroup>
+    </Target>
+
+    <!-- The module is a single dll: deploy only it and module.json. -->
+    <Target Name="DeployModule" AfterTargets="Build">
+        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json"
+              DestinationFolder="$(ModulesDirectory)\pdf" />
+    </Target>
+
+</Project>

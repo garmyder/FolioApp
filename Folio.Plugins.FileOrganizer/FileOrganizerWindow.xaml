@@ -1,0 +1,10 @@
+﻿<!-- Folio.Plugins.FileOrganizer/FileOrganizerWindow.xaml -->
+<Window x:Class="Folio.Plugins.FileOrganizer.FileOrganizerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:processing="clr-namespace:Folio.Plugins.FileOrganizer.Processing.Vm"
+        Title="File Organizer" Width="800" Height="600"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="Manual">
+    <processing:ProcessingTabView/>
+</Window>

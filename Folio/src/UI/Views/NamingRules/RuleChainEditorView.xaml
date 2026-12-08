@@ -1,0 +1,118 @@
+﻿<!-- Folio.Application.Organizing/Rules/Vm/RuleChainEditorView.xaml -->
+<UserControl x:Class="Folio.UI.Views.NamingRules.RuleChainEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:api="clr-namespace:Folio.PluginApi;assembly=Folio.PluginApi"
+             xmlns:vm="clr-namespace:Folio.UI.ViewModels.NamingRules">
+    <UserControl.Resources>
+
+        <!-- Updated RegexReplaceRuleVm: Using Grid to distribute space evenly between TextBoxes -->
+        <DataTemplate DataType="{x:Type vm:RegexReplaceRuleVm}">
+            <Grid Margin="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="70"/>
+                    <ColumnDefinition Width="*"/> <!-- Pattern TextBox gets 50% of available space -->
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/> <!-- Replacement TextBox gets 50% of available space -->
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="Regex:" VerticalAlignment="Center"/>
+                <TextBox Grid.Column="1" Text="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"/>
+
+                <TextBlock Grid.Column="2" Text="→" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox Grid.Column="3" Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Grid.Column="4" Text="{Binding PatternError}" Foreground="Red" Margin="8,0,0,0" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPatternValid}" Value="False">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Updated PlaceholderTemplateRuleVm: Using Grid to stretch TextBox to the right edge -->
+        <DataTemplate DataType="{x:Type vm:PlaceholderTemplateRuleVm}">
+            <Grid Margin="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="70"/>
+                    <ColumnDefinition Width="*"/> <!-- Template TextBox takes all remaining space -->
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="Template:" VerticalAlignment="Center"/>
+                <!-- Width="280" removed to allow stretching -->
+                <TextBox Grid.Column="1" Text="{Binding Template, UpdateSourceTrigger=PropertyChanged}"
+                         api:PlaceholderMenu.Tokens="{Binding AvailableTokens}"/>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:CaseTransformRuleVm}">
+            <StackPanel Orientation="Horizontal" Margin="2">
+                <TextBlock Text="Case:" VerticalAlignment="Center" Width="70"/>
+                <ComboBox ItemsSource="{Binding AvailableTransforms}" SelectedItem="{Binding Transform}" Width="120"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:TruncateRuleVm}">
+            <StackPanel Orientation="Horizontal" Margin="2">
+                <TextBlock Text="Max length:" VerticalAlignment="Center" Width="70"/>
+                <TextBox Text="{Binding MaxLength, UpdateSourceTrigger=PropertyChanged}" Width="60" Margin="0,0,8,0"/>
+                <TextBlock Text="Suffix:" VerticalAlignment="Center" Width="45"/>
+                <TextBox Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}" Width="60"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:TransliterateRuleVm}">
+            <TextBlock Text="Transliterate (non-Latin → Latin characters)" Margin="2" VerticalAlignment="Center"/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:SanitizeRuleVm}">
+            <TextBlock Text="Sanitize invalid characters (→ _)" Margin="2" VerticalAlignment="Center"/>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,4">
+            <ComboBox x:Name="NewRuleTypeCombo" ItemsSource="{Binding AvailableRuleTypes}"
+                      SelectedIndex="0" Width="150" Margin="0,0,4,0"/>
+            <Button Content="Add" Click="OnAddClick" Width="60" Margin="0,0,4,0"/>
+            <Button Content="Remove" Command="{Binding RemoveRuleCommand}" Width="60" Margin="0,0,4,0"/>
+            <Button Content="▲" Command="{Binding MoveUpCommand}" Width="24" Margin="0,0,2,0"/>
+            <Button Content="▼" Command="{Binding MoveDownCommand}" Width="24"/>
+        </StackPanel>
+
+        <!-- Added HorizontalContentAlignment="Stretch" to allow items to fill ListBox width -->
+        <ListBox ItemsSource="{Binding Rules}" SelectedItem="{Binding SelectedRule}" MinHeight="100" HorizontalContentAlignment="Stretch">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <!-- Replaced StackPanel with Grid so ContentPresenter can stretch -->
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                        <Setter Property="Opacity" Value="0.4"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <CheckBox Grid.Column="0" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" Margin="0,0,4,0" ToolTip="Enable this rule"/>
+                        <ContentPresenter Grid.Column="1" Content="{Binding}"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

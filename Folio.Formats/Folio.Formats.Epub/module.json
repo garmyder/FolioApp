@@ -1,0 +1,8 @@
+{
+  "Id": "folio.formats.epub",
+  "Name": "EPUB / KEPUB",
+  "Version": "1.0.0",
+  "EntryAssembly": "Folio.Formats.Epub.dll",
+  "EntryType": "Folio.Formats.Epub.EpubFormatModule",
+  "MinFormatApiVersion": "1.0.0"
+}

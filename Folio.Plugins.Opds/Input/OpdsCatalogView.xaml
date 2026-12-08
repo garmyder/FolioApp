@@ -1,0 +1,320 @@
+<!-- Folio.Plugins.Opds/OpdsCatalogView.xaml -->
+<UserControl x:Class="Folio.Plugins.Opds.OpdsCatalogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:Folio.Plugins.Opds"
+             mc:Ignorable="d"
+             d:DesignHeight="560" d:DesignWidth="960"
+             d:DataContext="{d:DesignInstance Type=local:OpdsCatalogVm, IsDesignTimeCreatable=False}">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!-- A button that looks like a hyperlink; the text wraps -->
+        <Style x:Key="LinkButtonStyle" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <TextBlock x:Name="Label" Text="{TemplateBinding Content}" TextWrapping="Wrap"
+                                   Foreground="#0066CC" Cursor="Hand" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Label" Property="TextDecorations" Value="Underline" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar: catalog and Connect, navigation, search -->
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ComboBox Grid.Column="0" Height="22"
+                      ItemsSource="{Binding Servers}"
+                      SelectedItem="{Binding SelectedServer}"
+                      DisplayMemberPath="Name" />
+
+            <Button Grid.Column="1" Content="Connect" Command="{Binding ConnectCommand}"
+                    ToolTip="Open the selected catalog"
+                    Width="70" Height="20" Padding="10,0" Margin="8,0,0,0" />
+
+            <Button Grid.Column="2" Content="Home" Command="{Binding GoHomeCommand}"
+                    Width="70" Height="20" Padding="10,0" Margin="12,0,0,0" />
+            <Button Grid.Column="3" Content="Back" Command="{Binding GoBackCommand}"
+                    Width="70" Height="20" Padding="10,0" Margin="6,0,0,0" />
+
+            <TextBox Grid.Column="4" Height="22" Padding="4,1" VerticalContentAlignment="Center" Margin="12,0,6,0"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Return" Command="{Binding SearchCommand}" />
+                </TextBox.InputBindings>
+            </TextBox>
+            <Button Grid.Column="5" Content="Search" Command="{Binding SearchCommand}"
+                    Width="70" Height="20" Padding="10,0" />
+        </Grid>
+
+        <!-- Page: list of entries | splitter | details of the selected entry -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="300" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="340" MinWidth="240" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="{Binding PageTitle}" FontWeight="SemiBold"
+                           Margin="2,0,0,4" TextTrimming="CharacterEllipsis" />
+
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding Entries}"
+                         SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                         HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding ActivateSelectedCommand}" />
+                    </ListBox.InputBindings>
+
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="4,3" />
+                            <EventSetter Event="MouseDoubleClick" Handler="OnItemDoubleClick" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:OpdsEntryVm}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Kind marker: book (default), folder, information -->
+                                <TextBlock x:Name="KindIcon" Text="&#x1F4D6;" FontSize="16"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Subtitle}" Foreground="Gray"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <!-- Download state: Queued, 45%, Done, Failed -->
+                                <TextBlock Grid.Column="2" Text="{Binding RowStatus}"
+                                           Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="Gray" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding DownloadFailed}" Value="True">
+                                                    <Setter Property="Foreground" Value="Firebrick" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Kind}" Value="Navigation">
+                                    <Setter TargetName="KindIcon" Property="Text" Value="&#x1F4C1;" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="Info">
+                                    <Setter TargetName="KindIcon" Property="Text" Value="&#x2139;" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" />
+
+            <!-- Details: hidden until something is selected -->
+            <Border Grid.Column="2" BorderBrush="#BDBDBD" BorderThickness="1" Background="White">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedEntry}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+
+                    <StackPanel Margin="12">
+                        <Image Source="{Binding Cover}" MaxHeight="260" HorizontalAlignment="Left"
+                               Stretch="Uniform" Margin="0,0,0,10"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+
+                        <TextBlock Text="{Binding SelectedEntry.Title}" FontSize="16" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedEntry.AuthorsText}" Margin="0,2,0,0"
+                                   TextWrapping="Wrap" Foreground="#404040" />
+                        <TextBlock Text="{Binding SelectedEntry.InfoText}" Margin="0,4,0,0"
+                                   TextWrapping="Wrap" Foreground="Gray" />
+
+                        <!-- The library already has a book with this title and author -->
+                        <TextBlock Text="✓ Already in the library (matched by title and author)"
+                                   Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#2E7D32">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedEntry.InLibrary}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <!-- Only a folder can be opened -->
+                        <Button Content="Open" Command="{Binding OpenSelectedCommand}"
+                                HorizontalAlignment="Left" Height="22" Padding="14,0" Margin="0,10,0,0">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedEntry.Kind}" Value="Navigation">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Only a book can be downloaded: format and button -->
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedEntry.Kind}" Value="Book">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <ComboBox Width="80" Height="22"
+                                      ItemsSource="{Binding SelectedEntry.Downloads}"
+                                      SelectedItem="{Binding SelectedEntry.SelectedDownload}"
+                                      DisplayMemberPath="Format.Code" />
+                            <!-- Download while idle, Cancel while the book is queued or being downloaded -->
+                            <Button Content="Download" Command="{Binding DownloadSelectedCommand}"
+                                    Height="22" Padding="14,0" Margin="8,0,0,0">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedEntry.IsDownloadActive}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Content="Cancel" Command="{Binding CancelDownloadCommand}"
+                                    Height="22" Padding="14,0" Margin="8,0,0,0">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedEntry.IsDownloadActive}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Where the file was saved, or why the download failed -->
+                        <TextBlock Text="{Binding SelectedEntry.DownloadDetail}" Margin="0,6,0,0" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="Gray" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedEntry.DownloadFailed}" Value="True">
+                                            <Setter Property="Foreground" Value="Firebrick" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBlock Text="{Binding SelectedEntry.Summary}" Margin="0,12,0,0" TextWrapping="Wrap" />
+
+                        <!-- Other feeds of the entry: all books of the author, the series, ... -->
+                        <ItemsControl ItemsSource="{Binding SelectedEntry.RelatedLinks}" Margin="0,12,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource LinkButtonStyle}" Margin="0,2"
+                                            Content="{Binding Title, TargetNullValue='Related feed'}"
+                                            Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Status line and paging -->
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ProgressBar Grid.Column="0" IsIndeterminate="True" Width="90" Height="10" Margin="0,0,10,0"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+
+            <TextBlock Grid.Column="1" Text="{Binding StatusText}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                <Setter Property="Foreground" Value="Firebrick" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <Button Grid.Column="2" Content="Load more" Command="{Binding LoadMoreCommand}"
+                    Visibility="{Binding HasMore, Converter={StaticResource BoolToVisibility}}"
+                    Height="20" Padding="14,0" Margin="12,0,0,0" />
+        </Grid>
+    </Grid>
+</UserControl>

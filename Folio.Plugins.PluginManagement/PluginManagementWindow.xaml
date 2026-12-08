@@ -1,0 +1,133 @@
+﻿<!-- Folio.Plugins.PluginManagement/PluginManagementWindow.xaml -->
+<Window x:Class="Folio.Plugins.PluginManagement.PluginManagementWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:local="clr-namespace:Folio.Plugins.PluginManagement"
+        mc:Ignorable="d"
+        Title="Plugin Management"
+        Height="420" Width="620"
+        MinHeight="300" MinWidth="520"
+        WindowStartupLocation="Manual"
+        ResizeMode="CanResizeWithGrip"
+        ShowInTaskbar="True"
+        d:DataContext="{d:DesignInstance Type=local:PluginManagementVm, IsDesignTimeCreatable=False}">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+        <!-- Underlined text-link appearance for row actions, matching the "Clear" links
+             used in the Genre Mapping grid. -->
+        <Style x:Key="RowLinkButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#1565C0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <TextBlock Text="{TemplateBinding Content}"
+                                   TextDecorations="Underline"
+                                   Foreground="{TemplateBinding Foreground}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Foreground" Value="#B0B0B0" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Plugin Management"
+                   FontSize="16" FontWeight="SemiBold"
+                   Foreground="#1A1A1A"
+                   Margin="0,0,0,12" />
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Plugins}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserReorderColumns="False"
+                  CanUserSortColumns="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="#EEEEEE"
+                  BorderThickness="1"
+                  BorderBrush="#DDDDDD"
+                  IsReadOnly="True">
+
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <!-- Plugins flagged not to auto-load are dimmed so they stand out from the active ones. -->
+                        <DataTrigger Binding="{Binding IsAutoLoadEnabled}" Value="False">
+                            <Setter Property="Foreground" Value="#9E9E9E" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+
+            <DataGrid.Columns>
+
+                <DataGridTemplateColumn Header="Name" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type local:PluginRowVm}">
+                            <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" Padding="6,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Version" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type local:PluginRowVm}">
+                            <TextBlock Text="{Binding Version}" VerticalAlignment="Center" Padding="6,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="State" Width="70">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="{x:Type local:PluginRowVm}">
+                            <Button Content="{Binding EnableDisableLabel}"
+                                    Style="{StaticResource RowLinkButtonStyle}"
+                                    Command="{Binding DataContext.ToggleAutoLoadCommand,
+                                              RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="2" Text="{Binding ErrorMessage}"
+                   Foreground="#C62828" TextWrapping="Wrap" Margin="0,8,0,0"
+                   Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock Text="Changes take effect after Folio is restarted."
+                       Foreground="#666666" VerticalAlignment="Center" HorizontalAlignment="Left"
+                       Visibility="{Binding IsRestartRequired, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            <Button Content="Close" Width="80" Height="20" Padding="8,0" IsCancel="True"
+                    HorizontalAlignment="Right" Click="CloseButton_Click" />
+        </Grid>
+    </Grid>
+</Window>

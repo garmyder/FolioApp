@@ -1,0 +1,8 @@
+{
+  "Id": "folio.formats.fb2",
+  "Name": "FB2",
+  "Version": "1.0.0",
+  "EntryAssembly": "Folio.Formats.Fb2.dll",
+  "EntryType": "Folio.Formats.Fb2.Fb2FormatModule",
+  "MinFormatApiVersion": "1.0.0"
+}

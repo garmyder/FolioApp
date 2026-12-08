@@ -1,0 +1,34 @@
+﻿[
+  {
+    "id": "native",
+    "displayName": "Folio (built-in)",
+    "engine": "Native",
+    "priority": 100
+  },
+  {
+    "id": "fb2c",
+    "displayName": "fb2c",
+    "engine": "Fb2c",
+    "priority": 90,
+    "routes": [ { "from": ["Fb2"], "to": ["Azw3", "Epub", "Mobi", "Kepub"] } ]
+  },
+  {
+    "id": "kindling",
+    "displayName": "kindling",
+    "exePath": "kindling-cli",
+    "priority": 90,
+    "routes": [
+      { "from": ["Epub"], "to": ["Azw3"], "args": "build {input} -o {output}" },
+      { "from": ["Epub"], "to": ["Mobi"], "args": "build {input} -o {output} --legacy-mobi" }
+    ]
+  },
+  {
+    "id": "boko",
+    "displayName": "boko",
+    "exePath": "boko",
+    "priority": 80,
+    "routes": [
+      { "from": ["Epub", "Azw3", "Mobi", "Kfx"], "to": ["Epub", "Azw3", "Kfx"], "args": "convert {input} {output}" }
+    ]
+  }
+]

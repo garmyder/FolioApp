@@ -1,0 +1,8 @@
+{
+  "Id": "folio.formats.pdf",
+  "Name": "PDF",
+  "Version": "1.0.0",
+  "EntryAssembly": "Folio.Formats.Pdf.dll",
+  "EntryType": "Folio.Formats.Pdf.PdfFormatModule",
+  "MinFormatApiVersion": "1.0.0"
+}

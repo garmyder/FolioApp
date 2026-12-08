@@ -1,0 +1,7 @@
+{
+  "Id": "folio.reader",
+  "Name": "Reader",
+  "Version": "1.0.0",
+  "EntryAssembly": "Folio.Plugins.Reader.dll",
+  "MinHostApiVersion": "1.0.0"
+}
