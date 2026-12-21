@@ -8,7 +8,7 @@
         xmlns:conv="clr-namespace:Folio.UI.Converters"
         xmlns:behaviors="clr-namespace:Folio.UI.Behaviors"
         mc:Ignorable="d"
-        Title="My Library" Height="600" Width="1000"
+        Title="Folio" Height="600" Width="1000"
         MinHeight="400" MinWidth="600"
         d:DataContext="{d:DesignInstance Type=vm:MainWindowVm, IsDesignTimeCreatable=False}">
 

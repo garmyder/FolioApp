@@ -250,7 +250,7 @@
                             <Separator Width="1" Margin="8,2"
                                        Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" />
                             <TextBox Text="{Binding LogSearch, UpdateSourceTrigger=PropertyChanged}"
-                                     MinWidth="250"
+                                     MinWidth="170"
                                      Height="20"
                                      VerticalAlignment="Center"
                                      ToolTip="Search in all log fields" />
@@ -261,6 +261,10 @@
                                     Command="{Binding ClearLogSearchCommand}"
                                     ToolTip="Clear search"
                                     IsEnabled ="{Binding LogSearch, Converter={StaticResource StringToBool}}" />
+                            <Button Content="Save"
+                                    Command="{Binding SaveLogCommand}"
+                                    MinWidth="70" Height="20" Margin="8,0,0,0"
+                                    ToolTip="Save the visible log entries to a CSV file" />
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
@@ -355,8 +359,15 @@
 
                         <DataGridTextColumn Header="File Path"
                                             Binding="{Binding (models:ImportLogEntry.FilePath)}"
-                                            Width="100"
-                                            ElementStyle="{StaticResource MonospaceTextStyle}" />
+                                            Width="100">
+                            <DataGridTextColumn.ElementStyle>
+                                <!-- Full path on hover -->
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource MonospaceTextStyle}">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
 
                         <DataGridTextColumn Header="Error"
                                             Binding="{Binding (models:ImportLogEntry.Error)}"

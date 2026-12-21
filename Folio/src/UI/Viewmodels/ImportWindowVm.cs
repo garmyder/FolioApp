@@ -2,14 +2,17 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Folio.Core.Domain;
 using Folio.Core.Interfaces;
 using Folio.Core.Settings;
+using Folio.PluginApi;
 using Folio.UI.Controls;
 using Folio.UI.Models;
+using Folio.UI.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 
@@ -43,6 +46,7 @@ public partial class ImportWindowVm : ObservableObject {
     [NotifyPropertyChangedFor(nameof(IsCountingPhase))]
     [NotifyPropertyChangedFor(nameof(ShowProgressBar))]
     [NotifyPropertyChangedFor(nameof(IsFinished))]
+    [NotifyCanExecuteChangedFor(nameof(SaveLogCommand))]
     private ImportPhase _phase = ImportPhase.Idle;
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(StartImportCommand))]
@@ -54,6 +58,8 @@ public partial class ImportWindowVm : ObservableObject {
     private ImportMode _importMode = ImportMode.Update;
 
     [ObservableProperty] private string _logSearch = string.Empty;
+
+    private readonly IImportLogExporter _logExporter;
 
     /// <summary>
     /// "Remove missing" checkbox is only relevant in Update mode.
@@ -103,10 +109,12 @@ public partial class ImportWindowVm : ObservableObject {
         IBookScanner scanner,
         IImportService importService,
         ILogger<ImportWindowVm> logger,
+        IImportLogExporter logExporter,
         AppSettings settings) {
         _scanner = scanner;
         _importService = importService;
         _logger = logger;
+        _logExporter = logExporter;
         _settings = settings;
 
         if (settings.CurrentLibraryFilePath is { } libraryPath
@@ -123,6 +131,8 @@ public partial class ImportWindowVm : ObservableObject {
                                   || (e.FilePath?.Contains(LogSearch, StringComparison.OrdinalIgnoreCase) ?? false)
                                   || (e.Error?.Contains(LogSearch, StringComparison.OrdinalIgnoreCase) ?? false));
 
+        LogView.CollectionChanged += (_, _) => SaveLogCommand.NotifyCanExecuteChanged();
+
         LogColumns = [
             new ColumnVisibilityVm("Status"),
             new ColumnVisibilityVm("Author"),
@@ -136,12 +146,25 @@ public partial class ImportWindowVm : ObservableObject {
 
     [RelayCommand]
     private void BrowseFolder() {
-        var dialog = new OpenFolderDialog {
-            Title = "Select Library Folder",
-            InitialDirectory = FolderPath
+        var dialog = new SaveFileDialog {
+            Title = "Save Import Log",
+            // Open in the application logs folder by default.
+            InitialDirectory = Path.GetDirectoryName(LogPaths.FilePath)!,
+            Filter = "CSV files (*.csv)|*.csv",
+            FileName = $"import_{DateTime.Now:yyyy-MM-dd_HH-mm}.csv"
         };
-        if (dialog.ShowDialog() == true)
-            FolderPath = dialog.FolderName;
+        if (dialog.ShowDialog() != true) return; // cancelled by the user
+
+        try {
+            _logExporter.ExportAsync(dialog.FileName, LogView.Cast<ImportLogEntry>().ToList());
+        } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+            _logger.LogWarning(ex, "Could not save the import log to '{FilePath}'", dialog.FileName);
+            ConfirmationDialog.ShowMessage(
+                System.Windows.Application.Current.MainWindow!,
+                "Save failed",
+                ex.Message,
+                severity: DialogSeverity.Error);
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanStart))]
@@ -240,6 +263,32 @@ public partial class ImportWindowVm : ObservableObject {
     [RelayCommand]
     private void ClearLogSearch() => LogSearch = string.Empty;
 
+    private bool CanSaveLog() => !IsBusy && !LogView.IsEmpty;
+
+    /// <summary>Saves the log entries, as currently filtered and sorted, to a CSV file.</summary>
+    [RelayCommand(CanExecute = nameof(CanSaveLog))]
+    private async Task SaveLogAsync() {
+        var logsFolder = EnsureLogsFolder();
+        var dialog = new SaveFileDialog {
+            InitialDirectory = logsFolder,
+            Title = "Save Import Log",
+            Filter = "CSV files (*.csv)|*.csv",
+            FileName = $"import_{DateTime.Now:yyyy-MM-dd_HH-mm}.csv"
+        };
+        if (dialog.ShowDialog() != true) return;
+
+        try {
+            await _logExporter.ExportAsync(dialog.FileName, LogView.Cast<ImportLogEntry>().ToList());
+        } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+            _logger.LogWarning(ex, "Could not save the import log to '{FilePath}'", dialog.FileName);
+            ConfirmationDialog.ShowMessage(
+                System.Windows.Application.Current.MainWindow!,
+                "Save failed",
+                ex.Message,
+                severity: DialogSeverity.Error);
+        }
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────
 
     private static string BuildSummary(ImportReport r) {
@@ -251,5 +300,13 @@ public partial class ImportWindowVm : ObservableObject {
         if (r.Removed > 0) parts.Add($"removed: {r.Removed}");
         if (r.Failed > 0) parts.Add($"failed: {r.Failed}");
         return $"Done — {string.Join(", ", parts)}.";
+    }
+
+    /// <summary>Absolute path of the application logs folder; created if missing.</summary>
+    private static string EnsureLogsFolder() {
+        // Resolve against the executable folder, not the current directory (it differs under an IDE).
+        var folder = Path.GetFullPath(Path.GetDirectoryName(LogPaths.FilePath)!, AppContext.BaseDirectory);
+        Directory.CreateDirectory(folder);
+        return folder;
     }
 }

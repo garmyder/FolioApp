@@ -36,7 +36,7 @@ public sealed class AppSettings {
 
     /// <summary>
     /// Folder name (relative to the executable) where new libraries are created via
-    /// "Create Library". See <see cref="LibraryPaths"/>. Default is "db".
+    /// "Create Library". See <see cref="LibraryPaths"/>. Default is "data".
     /// </summary>
     public string DatabaseFolderName { get; set; } = "data";
 

@@ -25,6 +25,9 @@ public static class LibraryPaths {
 
     public static string LibrariesFolder => Path.Combine(AppContext.BaseDirectory, RequireConfigured());
 
+    /// <summary>Whether <see cref="Configure"/> has been called for the current process.</summary>
+    public static bool IsConfigured => _librariesFolderName is not null;
+
     /// <summary>Builds the full path for a library named <paramref name="libraryName"/>. Does not touch the file system.</summary>
     public static string BuildFilePath(string libraryName) =>
         Path.Combine(LibrariesFolder, $"{libraryName}.db");
@@ -35,4 +38,35 @@ public static class LibraryPaths {
     private static string RequireConfigured() =>
         _librariesFolderName
         ?? throw new InvalidOperationException($"{nameof(LibraryPaths)}.{nameof(Configure)} must be called before use.");
+
+    /// <summary>
+    /// Converts a full library file path into a path relative to <see cref="LibrariesFolder"/>
+    /// when possible, falling back to a normalized full path for external libraries.
+    /// </summary>
+    public static string ToPortablePath(string path) {
+        var fullPath = Path.GetFullPath(path);
+        var root = Path.GetFullPath(LibrariesFolder);
+
+        // Ensure trailing separator so "/app/data_extra/a.db" is not mistaken for "/app/data".
+        var rootWithSep = root.EndsWith(Path.DirectorySeparatorChar)
+            ? root
+            : root + Path.DirectorySeparatorChar;
+
+        if (!fullPath.StartsWith(rootWithSep, StringComparison.OrdinalIgnoreCase))
+            return fullPath;
+
+        var relative = Path.GetRelativePath(root, fullPath);
+        return relative.Replace(Path.DirectorySeparatorChar, '/');
+    }
+
+    /// <summary>
+    /// Resolves a persisted library path (relative to <see cref="LibrariesFolder"/> or absolute)
+    /// to a normalized full path.
+    /// </summary>
+    public static string ToFullPath(string path) {
+        if (Path.IsPathRooted(path))
+            return Path.GetFullPath(path);
+
+        return Path.GetFullPath(Path.Combine(LibrariesFolder, path));
+    }
 }

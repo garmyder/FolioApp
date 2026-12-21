@@ -87,7 +87,7 @@ public sealed partial class LibraryPathsSettingsVm : ObservableObject, ISettings
     /// </summary>
     private Dictionary<string, string> BuildFolderMap(
         Dictionary<string, string> current, Func<LibraryImportRowVm, string?> folderOf) {
-        var map = new Dictionary<string, string>(current);
+        var map = new Dictionary<string, string>(current, StringComparer.OrdinalIgnoreCase);
 
         foreach (var row in LibraryImportPaths) {
             if (folderOf(row) is { } folder)

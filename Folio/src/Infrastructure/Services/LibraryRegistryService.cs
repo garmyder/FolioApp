@@ -3,20 +3,36 @@
 using System.IO;
 using Folio.Core.Interfaces;
 using Folio.Core.Settings;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Folio.Infrastructure.Services;
 
 /// <summary>
-/// Persists the active library path and the MRU list of known library filesа
+/// Persists the active library path and the MRU list of known library files
 /// via <see cref="ISettingsService"/>. See <see cref="ILibraryRegistryService"/> for contract details.
 /// </summary>
 public sealed class LibraryRegistryService : ILibraryRegistryService {
     private readonly AppSettings _settings;
     private readonly ISettingsService _settingsService;
+    private readonly LibraryFileInspector _inspector;
+    private readonly ILogger<LibraryRegistryService> _logger;
 
-    public LibraryRegistryService(AppSettings settings, ISettingsService settingsService) {
+    public LibraryRegistryService(
+        AppSettings settings,
+        ISettingsService settingsService,
+        ILogger<LibraryRegistryService>? logger = null)
+        : this(settings, settingsService, new LibraryFileInspector(), logger) { }
+
+    internal LibraryRegistryService(
+        AppSettings settings,
+        ISettingsService settingsService,
+        LibraryFileInspector inspector,
+        ILogger<LibraryRegistryService>? logger = null) {
         _settings = settings;
         _settingsService = settingsService;
+        _inspector = inspector;
+        _logger = logger ?? NullLogger<LibraryRegistryService>.Instance;
     }
 
     public string? CurrentLibraryPath => _settings.CurrentLibraryFilePath;
@@ -25,19 +41,25 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
 
     public async Task<string?> ResolveStartupLibraryAsync(string legacyDefaultPath, CancellationToken ct = default) {
         var pruned = PruneMissing();
+        var discovered = DiscoverLibraries();
+        var changed = pruned || discovered;
 
         var current = _settings.CurrentLibraryFilePath;
-        if (current is not null && File.Exists(current))
+        if (current is not null && File.Exists(current)) {
+            if (changed)
+                await PersistAsync();
             return current;
-
-        // No valid current path — try the legacy single-library default (upgrade scenario).
-        if (File.Exists(legacyDefaultPath)) {
-            SetCurrentInternal(legacyDefaultPath);
-            await PersistAsync();
-            return legacyDefaultPath;
         }
 
-        // Fall back to the most recently used surviving entry, if any.
+        // No valid current path — try the legacy single-library default (upgrade scenario).
+        var normalizedLegacy = Path.GetFullPath(legacyDefaultPath);
+        if (File.Exists(normalizedLegacy)) {
+            SetCurrentInternal(normalizedLegacy);
+            await PersistAsync();
+            return normalizedLegacy;
+        }
+
+        // Fall back to the most recently used surviving entry (includes newly discovered libraries).
         var fallback = _settings.RecentLibraries.FirstOrDefault();
         if (fallback is not null) {
             SetCurrentInternal(fallback);
@@ -45,7 +67,7 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
             return fallback;
         }
 
-        if (pruned)
+        if (changed)
             await PersistAsync();
 
         return null;
@@ -65,6 +87,42 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
 
         if (removedFromRecent || removedFolders || _settings.CurrentLibraryFilePath is null)
             await PersistAsync();
+    }
+
+    /// <summary>
+    /// Scans the top level of <see cref="LibraryPaths.LibrariesFolder"/> for Folio libraries
+    /// that are not already in <see cref="RecentLibraries"/> and appends them without
+    /// altering existing MRU ordering. Returns whether any new library was registered.
+    /// </summary>
+    private bool DiscoverLibraries() {
+        if (!LibraryPaths.IsConfigured)
+            return false;
+
+        var folder = LibraryPaths.LibrariesFolder;
+        if (!Directory.Exists(folder))
+            return false;
+
+        var known = new HashSet<string>(_settings.RecentLibraries, StringComparer.OrdinalIgnoreCase);
+        var added = false;
+
+        foreach (var candidate in Directory.EnumerateFiles(folder, "*.db", SearchOption.TopDirectoryOnly)
+                     .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)) {
+            var fullPath = Path.GetFullPath(candidate);
+            if (known.Contains(fullPath))
+                continue;
+
+            if (!_inspector.IsFolioLibrary(fullPath)) {
+                _logger.LogDebug("Skipping non-Folio or incompatible SQLite file '{FilePath}'", fullPath);
+                continue;
+            }
+
+            _settings.RecentLibraries.Add(fullPath);
+            known.Add(fullPath);
+            added = true;
+            _logger.LogInformation("Discovered library '{FilePath}'", fullPath);
+        }
+
+        return added;
     }
 
     /// <summary>
@@ -95,9 +153,10 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
 
     /// <summary>Moves <paramref name="path"/> to the front of the MRU list and marks it current.</summary>
     private void SetCurrentInternal(string path) {
-        _settings.RecentLibraries.RemoveAll(p => IsSamePath(p, path));
-        _settings.RecentLibraries.Insert(0, path);
-        _settings.CurrentLibraryFilePath = path;
+        var normalizedPath = Path.GetFullPath(path);
+        _settings.RecentLibraries.RemoveAll(p => IsSamePath(p, normalizedPath));
+        _settings.RecentLibraries.Insert(0, normalizedPath);
+        _settings.CurrentLibraryFilePath = normalizedPath;
     }
 
     private static bool IsSamePath(string? a, string? b) =>

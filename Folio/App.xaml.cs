@@ -83,6 +83,7 @@ public partial class App {
         services.AddTransient<ImportWindow>();
         services.AddTransient<ImportWindowVm>();
         services.AddSingleton(CreateScopedWindowFactory<ImportWindow>);
+        services.AddSingleton<IImportLogExporter, CsvImportLogExporter>();
 
         // Auto-import
         // Shared import session (manual import and dropbox import); Scoped to share the caller's DbContext.
@@ -193,14 +194,10 @@ public partial class App {
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
             .CreateLogger();
 
-        // Log.Information("Folio {Version} starting; base directory '{BaseDirectory}'",
-        //     typeof(App).Assembly.GetName().Version, AppContext.BaseDirectory);
-
         // Settings must be loaded — and the active library resolved — before the DI container
         // is built, since ICurrentLibraryContext's initial value feeds AddInfrastructure.
         var settingsService = new SettingsService(settingsPath);
         var appSettings = settingsService.Load();
-        LibraryPaths.Configure(appSettings.DatabaseFolderName);
         var libraryRegistry = new LibraryRegistryService(appSettings, settingsService);
 
         var legacyDefaultPath = Path.Combine(AppContext.BaseDirectory, "library.db");
@@ -208,14 +205,19 @@ public partial class App {
             .ResolveStartupLibraryAsync(legacyDefaultPath)
             .GetAwaiter().GetResult();
 
+        Log.Information("Folio {Version} starting; base directory '{BaseDirectory}'",
+            typeof(App).Assembly.GetName().Version, AppContext.BaseDirectory);
         Log.Information("Startup library: {LibraryPath}", libraryPath ?? "(none)");
 
         // First run: no library is created automatically. libraryPath stays null until the user
         // creates the first one via the New menu item; an existing legacy library.db is still adopted above.
         var currentLibraryContext = new CurrentLibraryContext(libraryPath);
 
+        // Fail fast on missing registrations while debugging.
         _serviceProvider = ConfigureServices(settingsService, appSettings, libraryRegistry, currentLibraryContext)
-            .BuildServiceProvider();
+            .BuildServiceProvider(new ServiceProviderOptions {
+                ValidateOnBuild = System.Diagnostics.Debugger.IsAttached
+            });
     }
 
     /// <summary>

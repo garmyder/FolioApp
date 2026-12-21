@@ -22,13 +22,6 @@ public sealed partial class SettingsWindowVm : ObservableObject {
     /// <summary>Whether the active section has unsaved changes Apply can persist.</summary>
     public bool CanApply => SelectedSection is IApplyable { IsDirty: true };
 
-    // public SettingsWindowVm( GeneralSettingsVm general, LibraryPathsSettingsVm libraryPaths, AppSettings settings, ISettingsService settingsService) {
-    //     _settings = settings;
-    //     _settingsService = settingsService;
-    //
-    //     Sections = [general, libraryPaths];
-    //     SelectedSection = Sections[0];
-    // }
     public SettingsWindowVm( LibraryPathsSettingsVm libraryPaths, AppSettings settings, ISettingsService settingsService) {
         _settings = settings;
         _settingsService = settingsService;
