@@ -40,9 +40,8 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
     public IReadOnlyList<string> RecentLibraries => _settings.RecentLibraries;
 
     public async Task<string?> ResolveStartupLibraryAsync(string legacyDefaultPath, CancellationToken ct = default) {
-        var pruned = PruneMissing();
-        var discovered = DiscoverLibraries();
-        var changed = pruned || discovered;
+        var changed = PruneMissing();
+        changed |= DiscoverLibraries();
 
         var current = _settings.CurrentLibraryFilePath;
         if (current is not null && File.Exists(current)) {
@@ -51,26 +50,23 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
             return current;
         }
 
-        // No valid current path — try the legacy single-library default (upgrade scenario).
-        var normalizedLegacy = Path.GetFullPath(legacyDefaultPath);
-        if (File.Exists(normalizedLegacy)) {
-            SetCurrentInternal(normalizedLegacy);
-            await PersistAsync();
-            return normalizedLegacy;
-        }
+        var legacy = Path.GetFullPath(legacyDefaultPath, AppContext.BaseDirectory);
+        var fallback = File.Exists(legacy) && !IsIgnored(legacy)
+            ? legacy
+            : _settings.RecentLibraries.FirstOrDefault(File.Exists);
 
-        // Fall back to the most recently used surviving entry (includes newly discovered libraries).
-        var fallback = _settings.RecentLibraries.FirstOrDefault();
         if (fallback is not null) {
             SetCurrentInternal(fallback);
-            await PersistAsync();
-            return fallback;
+            changed = true;
+        } else if (current is not null) {
+            _settings.CurrentLibraryFilePath = null;
+            changed = true;
         }
 
         if (changed)
             await PersistAsync();
 
-        return null;
+        return fallback;
     }
 
     public async Task SetCurrentLibraryAsync(string path, CancellationToken ct = default) {
@@ -79,13 +75,21 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
     }
 
     public async Task ForgetAsync(string path, CancellationToken ct = default) {
-        var removedFromRecent = _settings.RecentLibraries.RemoveAll(p => IsSamePath(p, path)) > 0;
-        var removedFolders = RemoveFolderEntries(path);
+        var fullPath = Path.GetFullPath(path);
+        var changed = _settings.RecentLibraries.RemoveAll(p => IsSamePath(p, fullPath)) > 0;
+        changed |= RemoveFolderEntries(fullPath);
 
-        if (IsSamePath(_settings.CurrentLibraryFilePath, path))
+        if (IsSamePath(_settings.CurrentLibraryFilePath, fullPath)) {
             _settings.CurrentLibraryFilePath = null;
+            changed = true;
+        }
 
-        if (removedFromRecent || removedFolders || _settings.CurrentLibraryFilePath is null)
+        if (!IsIgnored(fullPath)) {
+            _settings.IgnoredLibraries.Add(fullPath);
+            changed = true;
+        }
+
+        if (changed)
             await PersistAsync();
     }
 
@@ -102,7 +106,7 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
         if (!Directory.Exists(folder))
             return false;
 
-        var known = new HashSet<string>(_settings.RecentLibraries, StringComparer.OrdinalIgnoreCase);
+        var known = new HashSet<string>( _settings.RecentLibraries.Concat(_settings.IgnoredLibraries), StringComparer.OrdinalIgnoreCase);
         var added = false;
 
         foreach (var candidate in Directory.EnumerateFiles(folder, "*.db", SearchOption.TopDirectoryOnly)
@@ -126,19 +130,24 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
     }
 
     /// <summary>
-    /// Removes recent-list entries whose files no longer exist, along with their
-    /// associated import-folder and dropbox-folder entries. Returns whether anything changed.
+    /// Removes entries whose files are missing while their drive or share is still reachable.
     /// </summary>
     private bool PruneMissing() {
-        var missing = _settings.RecentLibraries.Where(p => !File.Exists(p)).ToList();
-        if (missing.Count == 0) return false;
+        var missing = _settings.RecentLibraries
+            .Where(p => !File.Exists(p) && Directory.Exists(Path.GetPathRoot(p)))
+            .ToList();
 
-        _settings.RecentLibraries.RemoveAll(missing.Contains);
-        foreach (var path in missing)
+        foreach (var path in missing) {
+            _settings.RecentLibraries.Remove(path);
             RemoveFolderEntries(path);
+        }
 
-        return true;
+        return missing.Count > 0;
     }
+
+    /// <summary>Whether the user has explicitly removed this library from the list.</summary>
+    private bool IsIgnored(string path) =>
+        _settings.IgnoredLibraries.Contains(path, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Removes the per-library folder entries (import and dropbox) keyed by <paramref name="path"/>.
@@ -154,6 +163,7 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
     /// <summary>Moves <paramref name="path"/> to the front of the MRU list and marks it current.</summary>
     private void SetCurrentInternal(string path) {
         var normalizedPath = Path.GetFullPath(path);
+        _settings.IgnoredLibraries.RemoveAll(p => IsSamePath(p, normalizedPath));
         _settings.RecentLibraries.RemoveAll(p => IsSamePath(p, normalizedPath));
         _settings.RecentLibraries.Insert(0, normalizedPath);
         _settings.CurrentLibraryFilePath = normalizedPath;

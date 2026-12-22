@@ -11,109 +11,94 @@ namespace Folio.Infrastructure.Settings;
 /// <summary>
 /// File-based <see cref="ISettingsService"/> implementation.
 /// Reads/writes only the <c>"AppState"</c> JSON node so that sibling sections
-/// (e.g. <c>"Serilog"</c>, managed by <c>IConfiguration</c>) are never overwritten.
+/// (e.g. <c>"Serilog"</c>, managed by <c>IConfiguration</c>) are preserved.
 /// Library file paths are stored relative to <see cref="LibraryPaths.LibrariesFolder"/> when
 /// possible and hydrated to full paths in memory.
 /// </summary>
 internal sealed class SettingsService(string filePath) : ISettingsService {
     private const string Section = "AppState";
 
-    private static readonly JsonSerializerOptions JsonOptions =
-        new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    // Guards the read-modify-write cycle in SaveAsync — without it, two concurrent
-    // saves (e.g. a library switch and a column-width autosave) can interleave their
-    // reads and writes, silently dropping whichever change was written first.
+    private static readonly JsonDocumentOptions DocumentOptions = new() {
+        CommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true
+    };
+
+    // Serializes the read-modify-write cycle of concurrent saves.
     private readonly SemaphoreSlim _fileLock = new(1, 1);
 
     /// <inheritdoc/>
     public AppSettings Load() {
         var settings = File.Exists(filePath)
-            ? ParseRoot()[Section]?.Deserialize<AppSettings>() ?? new AppSettings()
+            ? ParseRoot()[Section]?.Deserialize<AppSettings>(JsonOptions) ?? new AppSettings()
             : new AppSettings();
 
         // Stored paths are relative to the libraries folder, so configure it before hydration.
         LibraryPaths.Configure(settings.DatabaseFolderName);
-        HydratePaths(settings);
+        MapPaths(settings, LibraryPaths.ToFullPath);
 
         return settings;
     }
 
     /// <inheritdoc/>
     public async Task SaveAsync(AppSettings settings, CancellationToken ct = default) {
+        // Snapshot on the caller's thread, before any await.
+        var snapshot = CreateSnapshot(settings);
+
         await _fileLock.WaitAsync(ct).ConfigureAwait(false);
         try {
-            var payload = LibraryPaths.IsConfigured
-                ? CloneForPersistence(settings)
-                : settings;
-
-            // Re-read to avoid clobbering sections this service does not own.
             var root = File.Exists(filePath) ? ParseRoot() : new JsonObject();
-            root[Section] = JsonSerializer.SerializeToNode(payload, JsonOptions);
+            root[Section] = snapshot;
 
-            await File.WriteAllTextAsync(filePath, root.ToJsonString(JsonOptions), ct).ConfigureAwait(false);
+            // Write to a temporary file first so a failure cannot corrupt the original.
+            var tempPath = filePath + ".tmp";
+            await File.WriteAllTextAsync(tempPath, root.ToJsonString(JsonOptions), ct).ConfigureAwait(false);
+            File.Move(tempPath, filePath, overwrite: true);
         } finally {
             _fileLock.Release();
         }
     }
 
+    /// <summary>Reads the whole settings file as a JSON object.</summary>
     private JsonObject ParseRoot() =>
-        JsonNode.Parse(File.ReadAllText(filePath)) as JsonObject ?? new JsonObject();
+        JsonNode.Parse(File.ReadAllText(filePath), documentOptions: DocumentOptions) as JsonObject
+        ?? new JsonObject();
 
     /// <summary>
-    /// Converts persisted library paths (relative or legacy absolute) into normalized full paths
-    /// for in-memory consumers.
+    /// Builds a detached JSON copy of <paramref name="source"/> with portable library paths.
     /// </summary>
-    private static void HydratePaths(AppSettings settings) {
-        settings.CurrentLibraryFilePath = settings.CurrentLibraryFilePath is { } current
-            ? LibraryPaths.ToFullPath(current)
-            : null;
+    private static JsonNode CreateSnapshot(AppSettings source) {
+        var node = JsonSerializer.SerializeToNode(source, JsonOptions)!;
+        if (!LibraryPaths.IsConfigured)
+            return node;
 
-        settings.RecentLibraries = settings.RecentLibraries
-            .Select(LibraryPaths.ToFullPath)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
-        settings.ImportFolderByLibrary = RekeyDictionary(
-            settings.ImportFolderByLibrary, LibraryPaths.ToFullPath);
-
-        settings.DropboxFolderByLibrary = RekeyDictionary(
-            settings.DropboxFolderByLibrary, LibraryPaths.ToFullPath);
+        var copy = node.Deserialize<AppSettings>(JsonOptions)!;
+        MapPaths(copy, LibraryPaths.ToPortablePath);
+        return JsonSerializer.SerializeToNode(copy, JsonOptions)!;
     }
 
-    /// <summary>
-    /// Creates a copy of <paramref name="source"/> with library paths converted to portable
-    /// (relative to <see cref="LibraryPaths.LibrariesFolder"/> when inside it) forms, leaving
-    /// the in-memory instance untouched.
-    /// </summary>
-    private static AppSettings CloneForPersistence(AppSettings source) => new() {
-        LanguageCode = source.LanguageCode,
-        DatabaseFolderName = source.DatabaseFolderName,
-        WindowLayout = source.WindowLayout,
-        DropboxPollIntervalSeconds = source.DropboxPollIntervalSeconds,
-        CurrentLibraryFilePath = source.CurrentLibraryFilePath is { } current
-            ? LibraryPaths.ToPortablePath(current)
-            : null,
-        RecentLibraries = source.RecentLibraries
-            .Select(LibraryPaths.ToPortablePath)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList(),
-        ImportFolderByLibrary = RekeyDictionary(
-            source.ImportFolderByLibrary, LibraryPaths.ToPortablePath),
-        DropboxFolderByLibrary = RekeyDictionary(
-            source.DropboxFolderByLibrary, LibraryPaths.ToPortablePath)
-    };
+    /// <summary>Applies <paramref name="map"/> to every library path in <paramref name="settings"/>.</summary>
+    private static void MapPaths(AppSettings settings, Func<string, string> map) {
+        settings.CurrentLibraryFilePath = settings.CurrentLibraryFilePath is { } current ? map(current) : null;
+        settings.RecentLibraries = MapList(settings.RecentLibraries, map);
+        settings.IgnoredLibraries = MapList(settings.IgnoredLibraries, map);
+        settings.ImportFolderByLibrary = MapKeys(settings.ImportFolderByLibrary, map);
+        settings.DropboxFolderByLibrary = MapKeys(settings.DropboxFolderByLibrary, map);
+    }
 
-    private static Dictionary<string, string> RekeyDictionary(
+    /// <summary>Maps the paths and removes case-insensitive duplicates.</summary>
+    private static List<string> MapList(IEnumerable<string> source, Func<string, string> map) =>
+        source.Select(map).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>Maps dictionary keys; the first entry wins when two keys collide.</summary>
+    private static Dictionary<string, string> MapKeys(
         Dictionary<string, string> source,
-        Func<string, string> keyTransform) {
+        Func<string, string> map) {
         var result = new Dictionary<string, string>(source.Count, StringComparer.OrdinalIgnoreCase);
 
-        foreach (var (key, value) in source) {
-            var mappedKey = keyTransform(key);
-            // Keep the first entry if two legacy keys normalize to the same library path.
-            result.TryAdd(mappedKey, value);
-        }
+        foreach (var (key, value) in source)
+            result.TryAdd(map(key), value);
 
         return result;
     }

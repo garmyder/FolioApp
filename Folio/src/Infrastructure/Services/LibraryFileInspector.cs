@@ -20,7 +20,8 @@ internal sealed class LibraryFileInspector {
 
         var builder = new SqliteConnectionStringBuilder {
             DataSource = dbFilePath,
-            Mode = SqliteOpenMode.ReadOnly
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = false // Release the file handle right after the check
         };
 
         try {

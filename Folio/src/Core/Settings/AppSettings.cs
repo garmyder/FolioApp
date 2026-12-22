@@ -28,6 +28,11 @@ public sealed class AppSettings {
     public string? CurrentLibraryFilePath { get; set; }
 
     /// <summary>
+    /// Ignored libraries
+    /// </summary>
+    public List<string> IgnoredLibraries { get; set; } = [];
+
+    /// <summary>
     /// Known library (.db) files, most-recently-used first.
     /// Pruned at startup by <c>ILibraryRegistryService</c> — entries pointing
     /// to missing files are dropped and the change is persisted.
