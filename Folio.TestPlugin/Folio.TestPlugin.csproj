@@ -14,4 +14,8 @@
       <ProjectReference Include="..\Folio.Formats\Folio.Formats.Abstractions\Folio.Formats.Abstractions.csproj" Private="false" />
     </ItemGroup>
 
+    <PropertyGroup>
+        <PluginFolder>test-plugin</PluginFolder>
+    </PropertyGroup>
+
 </Project>

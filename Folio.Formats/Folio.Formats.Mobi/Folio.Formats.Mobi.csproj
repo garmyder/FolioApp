@@ -19,9 +19,12 @@
         </Compile>
     </ItemGroup>
 
-    <Target Name="DeployModule" AfterTargets="Build">
-        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json"
-              DestinationFolder="$(ModulesDirectory)\mobi" />
-    </Target>
+<!--    <Target Name="DeployModule" AfterTargets="Build">-->
+<!--        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json"-->
+<!--              DestinationFolder="$(ModulesDirectory)\mobi" />-->
+<!--    </Target>-->
+    <PropertyGroup>
+        <FormatModuleFolder>mobi</FormatModuleFolder>
+    </PropertyGroup>
 
 </Project>

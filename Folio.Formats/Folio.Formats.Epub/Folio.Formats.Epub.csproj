@@ -7,7 +7,7 @@
         <Nullable>enable</Nullable>
 
         <!-- Fallback keeps the project deployable even without the solution-level Directory.Build.props. -->
-        <ModulesDirectory Condition="'$(ModulesDirectory)' == ''">$(MSBuildThisFileDirectory)..\artifacts\modules</ModulesDirectory>
+<!--        <ModulesDirectory Condition="'$(ModulesDirectory)' == ''">$(MSBuildThisFileDirectory)..\artifacts\modules</ModulesDirectory>-->
     </PropertyGroup>
 
     <ItemGroup>
@@ -32,9 +32,13 @@
         </Compile>
     </ItemGroup>
 
-    <Target Name="DeployModule" AfterTargets="Build">
-        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json"
-              DestinationFolder="$(ModulesDirectory)\epub" />
-    </Target>
+<!--    <Target Name="DeployModule" AfterTargets="Build">-->
+<!--        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json"-->
+<!--              DestinationFolder="$(ModulesDirectory)\epub" />-->
+<!--    </Target>-->
+
+    <PropertyGroup>
+        <FormatModuleFolder>epub</FormatModuleFolder>
+    </PropertyGroup>
 
 </Project>

@@ -1,0 +1,37 @@
+<Project>
+    <PropertyGroup>
+        <FolioHostTfm Condition="'$(FolioHostTfm)' == ''">net10.0-windows</FolioHostTfm>
+        <FolioRidSegment Condition="'$(Configuration)' == 'Release'">win-x64\</FolioRidSegment>
+        <FolioRidSegment Condition="'$(Configuration)' != 'Release'"></FolioRidSegment>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(PluginFolder)' != '' and '$(TargetFramework)' != ''">
+        <FolioPluginDestDir>$(MSBuildThisFileDirectory)Folio\bin\$(Configuration)\$(TargetFramework)\$(FolioRidSegment)plugins\$(PluginFolder)\</FolioPluginDestDir>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(FormatModuleFolder)' != ''">
+        <FolioModuleDestDir>$(MSBuildThisFileDirectory)Folio\bin\$(Configuration)\$(FolioHostTfm)\$(FolioRidSegment)modules\$(FormatModuleFolder)\</FolioModuleDestDir>
+    </PropertyGroup>
+
+    <Target Name="CopyPluginDllToFolio"
+            AfterTargets="Build"
+            Condition="'$(PluginFolder)' != '' and Exists('$(TargetPath)')">
+        <MakeDir Directories="$(FolioPluginDestDir)" />
+        <Copy SourceFiles="$(TargetPath)"
+              DestinationFolder="$(FolioPluginDestDir)"
+              SkipUnchangedFiles="true" />
+    </Target>
+
+    <Target Name="CopyFormatModuleDllToFolio"
+            AfterTargets="Build"
+            Condition="'$(FormatModuleFolder)' != '' and Exists('$(TargetPath)')">
+        <MakeDir Directories="$(FolioModuleDestDir)" />
+        <Copy SourceFiles="$(TargetPath)"
+              DestinationFolder="$(FolioModuleDestDir)"
+              SkipUnchangedFiles="true" />
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\module.json"
+              DestinationFolder="$(FolioModuleDestDir)"
+              Condition="Exists('$(MSBuildProjectDirectory)\module.json')"
+              SkipUnchangedFiles="true" />
+    </Target>
+</Project>

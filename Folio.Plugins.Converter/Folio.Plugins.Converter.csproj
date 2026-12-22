@@ -22,4 +22,9 @@
     <ItemGroup>
         <EmbeddedResource Include="Profiles\converter-presets.json" LogicalName="converter-presets.json" />
     </ItemGroup>
+
+    <PropertyGroup>
+        <PluginFolder>converter</PluginFolder>
+    </PropertyGroup>
+
 </Project>

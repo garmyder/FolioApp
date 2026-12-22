@@ -3,4 +3,9 @@
         <DebugType>none</DebugType>
         <DebugSymbols>false</DebugSymbols>
     </PropertyGroup>
+
+    <PropertyGroup Condition="'$(PluginFolder)' != '' or '$(FormatModuleFolder)' != ''">
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    </PropertyGroup>
 </Project>

@@ -119,21 +119,4 @@
         <ProjectReference Include="..\Folio.Formats\Folio.Formats.Abstractions\Folio.Formats.Abstractions.csproj" />
     </ItemGroup>
 
-    <PropertyGroup>
-        <!-- Folder with the working modules; replace with your actual path -->
-        <FormatModulesSource>D:\projects\c#\FolioApp\Folio\bin\Debug\net10.0-windows\modules</FormatModulesSource>
-    </PropertyGroup>
-
-    <!-- Copies format modules next to the built executable, preserving the folder layout -->
-    <Target Name="CopyFormatModules" AfterTargets="Build">
-        <ItemGroup>
-            <FormatModuleFiles Include="$(FormatModulesSource)\**\*" />
-        </ItemGroup>
-        <Warning Condition="'@(FormatModuleFiles)' == ''"
-                 Text="No format modules found in '$(FormatModulesSource)'." />
-        <Copy SourceFiles="@(FormatModuleFiles)"
-              DestinationFiles="@(FormatModuleFiles->'$(OutDir)modules\%(RecursiveDir)%(Filename)%(Extension)')"
-              SkipUnchangedFiles="true" />
-    </Target>
-
 </Project>

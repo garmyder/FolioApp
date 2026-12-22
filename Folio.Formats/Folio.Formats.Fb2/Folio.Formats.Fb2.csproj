@@ -16,8 +16,12 @@
     </ItemGroup>
 
     <!-- Drops the module (dll + manifest) into the host's modules folder after every build. -->
-    <Target Name="DeployModule" AfterTargets="Build">
-        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json" DestinationFolder="$(ModulesDirectory)\fb2"/>
-    </Target>
+<!--    <Target Name="DeployModule" AfterTargets="Build">-->
+<!--        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json" DestinationFolder="$(ModulesDirectory)\fb2"/>-->
+<!--    </Target>-->
+
+    <PropertyGroup>
+        <FormatModuleFolder>fb2</FormatModuleFolder>
+    </PropertyGroup>
 
 </Project>

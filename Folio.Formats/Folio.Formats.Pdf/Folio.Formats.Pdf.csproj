@@ -25,9 +25,12 @@
     </Target>
 
     <!-- The module is a single dll: deploy only it and module.json. -->
-    <Target Name="DeployModule" AfterTargets="Build">
-        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json"
-              DestinationFolder="$(ModulesDirectory)\pdf" />
-    </Target>
+<!--    <Target Name="DeployModule" AfterTargets="Build">-->
+<!--        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\module.json"-->
+<!--              DestinationFolder="$(ModulesDirectory)\pdf" />-->
+<!--    </Target>-->
+    <PropertyGroup>
+        <FormatModuleFolder>pdf</FormatModuleFolder>
+    </PropertyGroup>
 
 </Project>

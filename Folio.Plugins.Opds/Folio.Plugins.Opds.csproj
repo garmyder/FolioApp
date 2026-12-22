@@ -21,4 +21,9 @@
     <ItemGroup>
         <EmbeddedResource Include="opds-presets.json" LogicalName="opds-presets.json" />
     </ItemGroup>
+
+    <PropertyGroup>
+        <PluginFolder>opds</PluginFolder>
+    </PropertyGroup>
+
 </Project>

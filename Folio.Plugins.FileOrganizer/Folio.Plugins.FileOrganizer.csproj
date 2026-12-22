@@ -23,4 +23,9 @@
     <ItemGroup>
         <Resource Include="Assets\Icons\*.png" />
     </ItemGroup>
+
+    <PropertyGroup>
+        <PluginFolder>file-organizer</PluginFolder>
+    </PropertyGroup>
+
 </Project>

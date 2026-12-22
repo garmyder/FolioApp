@@ -1,13 +1,15 @@
 <Project>
+    <PropertyGroup>
+        <_ParentProps>$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))</_ParentProps>
+    </PropertyGroup>
+    <Import Project="$(_ParentProps)"
+            Condition="'$(_ParentProps)' != '' and '$(_ParentProps)' != '$(MSBuildThisFileFullPath)'" />
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <LangVersion>14</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-
-        <!-- Where every built module is collected; the host loads modules from here (see FOLIO_MODULES_DIR). -->
-        <ModulesDirectory>$(MSBuildThisFileDirectory)artifacts\modules</ModulesDirectory>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
