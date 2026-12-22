@@ -146,26 +146,14 @@ public partial class ImportWindowVm : ObservableObject {
 
     [RelayCommand]
     private void BrowseFolder() {
-        var dialog = new SaveFileDialog {
-            Title = "Save Import Log",
-            // Open in the application logs folder by default.
-            InitialDirectory = Path.GetDirectoryName(LogPaths.FilePath)!,
-            Filter = "CSV files (*.csv)|*.csv",
-            FileName = $"import_{DateTime.Now:yyyy-MM-dd_HH-mm}.csv"
+        var dialog = new OpenFolderDialog {
+            Title = "Select Library Folder",
+            InitialDirectory = FolderPath
         };
-        if (dialog.ShowDialog() != true) return; // cancelled by the user
-
-        try {
-            _logExporter.ExportAsync(dialog.FileName, LogView.Cast<ImportLogEntry>().ToList());
-        } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-            _logger.LogWarning(ex, "Could not save the import log to '{FilePath}'", dialog.FileName);
-            ConfirmationDialog.ShowMessage(
-                System.Windows.Application.Current.MainWindow!,
-                "Save failed",
-                ex.Message,
-                severity: DialogSeverity.Error);
-        }
+        if (dialog.ShowDialog() == true)
+            FolderPath = dialog.FolderName;
     }
+
 
     [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task StartImportAsync() {

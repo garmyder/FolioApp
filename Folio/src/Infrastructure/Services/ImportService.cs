@@ -29,7 +29,6 @@ internal sealed class ImportService(
             if (options.Mode == ImportMode.Recreate)
                 await ClearLibraryAsync(ct);
 
-            var results = new List<ImportProgressEvent>();
             var report = await ExecuteImportAsync(directoryPath, options, progress, ct);
             await transaction.CommitAsync(ct);
 

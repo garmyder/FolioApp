@@ -59,7 +59,7 @@ internal sealed class BookRepository(LibraryDbContext db)
         IReadOnlyList<string> genres,
         bool matchAll,
         CancellationToken ct = default) {
-        var query = WithRelations;
+        var query = WithRelations.AsNoTracking();
 
         // 1. Filter by language codes if any are selected
         if (languages is { Count: > 0 })
@@ -75,7 +75,6 @@ internal sealed class BookRepository(LibraryDbContext db)
         }
 
         var books = await query
-            .AsSplitQuery()
             .OrderBy(b => b.SeriesId)
             .ThenBy(b => b.SeriesNumber)
             .ThenBy(b => b.Title)

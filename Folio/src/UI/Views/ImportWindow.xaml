@@ -56,7 +56,7 @@
                 <DockPanel Grid.Row="0" Margin="0,0,0,10">
                     <Label DockPanel.Dock="Left" Content="Folder:"
                            Width="52" VerticalAlignment="Center" />
-                    <Button DockPanel.Dock="Right" Content="Browse…"
+                    <Button DockPanel.Dock="Right" Content="Browse"
                             Command="{Binding BrowseFolderCommand}"
                             Width="80" Margin="4,0,0,0" Height="20"
                             IsEnabled="{Binding IsNotBusy}"
