@@ -3,6 +3,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -412,6 +413,18 @@ public partial class BooksDataGridControl : IColumnWidthSyncTarget {
 
         vm.OpenBookCommand.Execute(book);
         e.Handled = true;
+    }
+
+    // ── Book file link ───────────────────────────────────────────────────
+
+    /// <summary>
+    /// Shows the file in Explorer on a plain click; a drag selection or a scrollbar click is left alone.
+    /// </summary>
+    private void FilePath_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) {
+        if (sender is not TextBox { SelectionLength: 0, DataContext: BookFileVm file } textBox) return;
+        if (e.OriginalSource is DependencyObject source && IsWithin<ScrollBar>(source, textBox)) return;
+
+        file.ShowInExplorerCommand.Execute(null);
     }
 
     // Walks up from the clicked element to the row; non-visual elements (e.g. text runs) are crossed via the logical tree.

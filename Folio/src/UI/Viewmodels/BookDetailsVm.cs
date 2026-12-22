@@ -46,6 +46,8 @@ public sealed partial class BookDetailsVm : ObservableObject {
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(RatingEntry))] private BookRating? _rate;
     [ObservableProperty] private bool _isSelected;
     [ObservableProperty] private byte[]? _cover;
+    /// <summary>Physical file of the book; recreated on refresh so the size stays current.</summary>
+    [ObservableProperty] private BookFileVm? _bookFile;
     /// <summary>Genres of the book as (code, name) pairs; rendered as links in the details panel.</summary>
     [ObservableProperty] private IReadOnlyList<GenreRefDto> _genreLinks;
 
@@ -77,6 +79,7 @@ public sealed partial class BookDetailsVm : ObservableObject {
         _annotation = dto.Annotation;
         _read = dto.Read;
         _rate = dto.Rate;
+        _bookFile = CreateBookFile(dto.FilePath);
 
         foreach (var c in dto.Collections)
             Collections.Add(new CollectionTagVm(c.CollectionId, c.Name));
@@ -108,6 +111,7 @@ public sealed partial class BookDetailsVm : ObservableObject {
         Annotation = dto.Annotation;
         AuthorIds = dto.AuthorIds;
         Cover = dto.Cover;
+        BookFile = CreateBookFile(dto.FilePath);
 
         Read = dto.Read;
         Rate = dto.Rate;
@@ -124,6 +128,9 @@ public sealed partial class BookDetailsVm : ObservableObject {
         if (tag is not null)
             Collections.Remove(tag);
     }
+
+    private static BookFileVm? CreateBookFile(string? path) =>
+        string.IsNullOrWhiteSpace(path) ? null : new BookFileVm(path);
 
     private void SyncCollections(IReadOnlyList<CollectionMenuItemDto> source) {
         var incomingIds = source.Select(c => c.CollectionId).ToHashSet();

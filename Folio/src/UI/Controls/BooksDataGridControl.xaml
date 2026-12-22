@@ -449,6 +449,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
                             <!-- Author -->
@@ -546,6 +547,34 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+
+                            <!-- File -->
+                            <TextBlock Grid.Row="7" Grid.Column="0"
+                                       Text="File:" FontWeight="SemiBold"
+                                       Margin="0,0,10,3" Foreground="Gray" />
+                            <!-- Left alignment keeps the size right after a short path; the star column lets a long one scroll. -->
+                            <Grid Grid.Row="7" Grid.Column="1"
+                                  HorizontalAlignment="Left" Margin="0,0,0,3"
+                                  DataContext="{Binding SelectedBook.BookFile}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox Text="{Binding FullPath, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         BorderThickness="0" Padding="0" Margin="-2,0,0,0"
+                                         Background="Transparent"
+                                         Foreground="{DynamicResource {x:Static SystemColors.HotTrackBrushKey}}"
+                                         TextDecorations="Underline"
+                                         Cursor="Hand"
+                                         ToolTip="Show in Explorer"
+                                         HorizontalScrollBarVisibility="Auto"
+                                         PreviewMouseLeftButtonUp="FilePath_PreviewMouseLeftButtonUp" />
+
+                                <TextBlock Grid.Column="1" Margin="8,0,0,0"
+                                           Text="{Binding SizeText, Mode=OneWay}" />
+                            </Grid>
                         </Grid>
 
                         <!-- Annotation -->

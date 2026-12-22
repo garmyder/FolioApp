@@ -17,4 +17,5 @@ public sealed record BookDto(
     string AuthorName,
     IReadOnlyList<long> AuthorIds,
     IReadOnlyList<CollectionMenuItemDto> Collections,
-    IReadOnlyList<GenreRefDto>? GenreItems = null);
+    IReadOnlyList<GenreRefDto>? GenreItems = null,
+    string? FilePath = null);

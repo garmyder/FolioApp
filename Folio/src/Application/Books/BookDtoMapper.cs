@@ -34,6 +34,8 @@ internal static class BookDtoMapper {
             string.Join(", ", bwr.Authors.Select(a => a.Name)),
             bwr.Authors.Select(a => a.AuthorId).ToList(),
             bwr.Book.BookCollections.Select(bc => new CollectionMenuItemDto(bc.CollectionId, bc.Collection.Name)).ToList(),
-            genres);
+            genres,
+            // The physical file on disk: the archive itself for zipped books.
+            ArchiveEntryPath.Parse(bwr.Book.FilePath).ArchivePath);
     }
 }
