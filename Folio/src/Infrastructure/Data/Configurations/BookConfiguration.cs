@@ -42,10 +42,6 @@ internal sealed class BookConfiguration : IEntityTypeConfiguration<Book> {
             .WithMany(x => x.Books)
             .UsingEntity("BookAuthors");
 
-        b.HasMany(x => x.Tags)
-            .WithMany(x => x.Books)
-            .UsingEntity("BookTags");
-
         b.Navigation(b => b.BookCollections)
             .HasField("_bookCollections")
             .UsePropertyAccessMode(PropertyAccessMode.Field);

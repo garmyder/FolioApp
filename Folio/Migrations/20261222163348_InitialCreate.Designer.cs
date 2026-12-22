@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Folio.Migrations
 {
     [DbContext(typeof(LibraryDbContext))]
-    [Migration("20261113062616_InitialCreate")]
+    [Migration("20261222163348_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -32,21 +32,6 @@ namespace Folio.Migrations
                     b.HasIndex("BooksBookId");
 
                     b.ToTable("BookAuthors");
-                });
-
-            modelBuilder.Entity("BookTags", b =>
-                {
-                    b.Property<long>("BooksBookId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<long>("TagsTagId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("BooksBookId", "TagsTagId");
-
-                    b.HasIndex("TagsTagId");
-
-                    b.ToTable("BookTags");
                 });
 
             modelBuilder.Entity("Folio.Core.Domain.Author", b =>
@@ -314,25 +299,6 @@ namespace Folio.Migrations
                     b.ToTable("Series");
                 });
 
-            modelBuilder.Entity("Folio.Core.Domain.Tag", b =>
-                {
-                    b.Property<long>("TagId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("TagId");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("Tags");
-                });
-
             modelBuilder.Entity("BookAuthors", b =>
                 {
                     b.HasOne("Folio.Core.Domain.Author", null)
@@ -344,21 +310,6 @@ namespace Folio.Migrations
                     b.HasOne("Folio.Core.Domain.Book", null)
                         .WithMany()
                         .HasForeignKey("BooksBookId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("BookTags", b =>
-                {
-                    b.HasOne("Folio.Core.Domain.Book", null)
-                        .WithMany()
-                        .HasForeignKey("BooksBookId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Folio.Core.Domain.Tag", null)
-                        .WithMany()
-                        .HasForeignKey("TagsTagId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

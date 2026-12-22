@@ -90,19 +90,6 @@ namespace Folio.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Tags",
-                columns: table => new
-                {
-                    TagId = table.Column<long>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Tags", x => x.TagId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "GenreAliases",
                 columns: table => new
                 {
@@ -254,30 +241,6 @@ namespace Folio.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "BookTags",
-                columns: table => new
-                {
-                    BooksBookId = table.Column<long>(type: "INTEGER", nullable: false),
-                    TagsTagId = table.Column<long>(type: "INTEGER", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_BookTags", x => new { x.BooksBookId, x.TagsTagId });
-                    table.ForeignKey(
-                        name: "FK_BookTags_Books_BooksBookId",
-                        column: x => x.BooksBookId,
-                        principalTable: "Books",
-                        principalColumn: "BookId",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_BookTags_Tags_TagsTagId",
-                        column: x => x.TagsTagId,
-                        principalTable: "Tags",
-                        principalColumn: "TagId",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
             migrationBuilder.CreateIndex(
                 name: "IX_Authors_LastName_FirstName",
                 table: "Authors",
@@ -319,11 +282,6 @@ namespace Folio.Migrations
                 column: "SeriesId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_BookTags_TagsTagId",
-                table: "BookTags",
-                column: "TagsTagId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_GenreAliases_GenreId",
                 table: "GenreAliases",
                 column: "GenreId");
@@ -349,12 +307,6 @@ namespace Folio.Migrations
                 table: "Languages",
                 column: "Code",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Tags_Name",
-                table: "Tags",
-                column: "Name",
-                unique: true);
         }
 
         /// <inheritdoc />
@@ -370,9 +322,6 @@ namespace Folio.Migrations
                 name: "BookGenres");
 
             migrationBuilder.DropTable(
-                name: "BookTags");
-
-            migrationBuilder.DropTable(
                 name: "GenreAliases");
 
             migrationBuilder.DropTable(
@@ -386,9 +335,6 @@ namespace Folio.Migrations
 
             migrationBuilder.DropTable(
                 name: "Books");
-
-            migrationBuilder.DropTable(
-                name: "Tags");
 
             migrationBuilder.DropTable(
                 name: "Genres");

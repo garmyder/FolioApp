@@ -25,7 +25,6 @@ public sealed class Book : ILibraryItem {
     public Language? Language { get; private set; }
     public Series? Series { get; private set; }
     public ICollection<Author> Authors { get; private set; } = [];
-    public ICollection<Tag> Tags { get; private set; } = [];
 
     private readonly List<BookCollection> _bookCollections = [];
     public IReadOnlyCollection<BookCollection> BookCollections => _bookCollections.AsReadOnly();

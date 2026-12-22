@@ -201,7 +201,7 @@ public sealed partial class MainWindowVm : ObservableObject {
              a.Name.StartsWith(AuthorFilter, StringComparison.OrdinalIgnoreCase)) &&
             IsRatingVisible(a.Rating);
 
-        AuthorBooks.BooksDeleted += args => OnAuthorBooksDeleted(args);
+        AuthorBooks.BooksDeleted += OnAuthorBooksDeleted;
 
         FiltersTab.Books.BooksDeleted += args => OnBooksDeletedElsewhere(args, FiltersTab.Books);
         CollectionsTab.Books.BooksDeleted += args => OnBooksDeletedElsewhere(args, CollectionsTab.Books);

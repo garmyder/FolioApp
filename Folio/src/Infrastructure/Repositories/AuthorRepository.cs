@@ -25,7 +25,6 @@ internal sealed class AuthorRepository(LibraryDbContext db)
             .Include(a => a.Books).ThenInclude(b => b.Series)
             .Include(a => a.Books).ThenInclude(b => b.Genres).ThenInclude(bg => bg.Genre).ThenInclude(g => g.Translations)
             .Include(a => a.Books).ThenInclude(b => b.Language)
-            .Include(a => a.Books).ThenInclude(b => b.Tags)
             .Include(a => a.Books).ThenInclude(b => b.BookCollections).ThenInclude(bc => bc.Collection)
             .FirstOrDefaultAsync(a => a.AuthorId == authorId, ct);
 

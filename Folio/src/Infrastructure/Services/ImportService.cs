@@ -56,7 +56,6 @@ internal sealed class ImportService(
         try {
             await ExecuteSqlAsync("DELETE FROM BookGenres", ct);
             await ExecuteSqlAsync("DELETE FROM BookAuthors", ct);
-            await ExecuteSqlAsync("DELETE FROM BookTags", ct);
             await ExecuteSqlAsync("DELETE FROM Books", ct);
             await ExecuteSqlAsync("DELETE FROM Authors", ct);
             await ExecuteSqlAsync("DELETE FROM Series", ct);

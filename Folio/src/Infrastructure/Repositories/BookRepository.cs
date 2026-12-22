@@ -20,7 +20,6 @@ internal sealed class BookRepository(LibraryDbContext db)
         .ThenInclude(bg => bg.Genre)
         .ThenInclude(g => g.Translations)
         .Include(b => b.Language)
-        .Include(b => b.Tags)
         .Include(b => b.BookCollections)
         .ThenInclude(bc => bc.Collection);
 

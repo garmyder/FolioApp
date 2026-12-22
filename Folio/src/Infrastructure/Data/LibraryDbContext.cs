@@ -13,7 +13,6 @@ public sealed class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
     public DbSet<Genre> Genres => Set<Genre>();
     public DbSet<GenreTranslation> GenreTranslations => Set<GenreTranslation>();
     public DbSet<Language> Languages => Set<Language>();
-    public DbSet<Tag> Tags => Set<Tag>();
 
     protected override void OnModelCreating(ModelBuilder mb)
         => mb.ApplyConfigurationsFromAssembly(typeof(LibraryDbContext).Assembly);
