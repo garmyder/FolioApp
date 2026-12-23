@@ -1,15 +1,20 @@
-﻿using Folio.Core.Interfaces;
+﻿// src/Application/Books/Commands/SetRate/SetRateHandler.cs
+
+using Folio.Core.Interfaces;
 using MediatR;
 
 namespace Folio.Application.Books.Commands.SetRate;
 
-internal sealed class SetRateHandler(IUnitOfWork uow)
-    : IRequestHandler<SetRateCommand> {
-    public async Task Handle(SetRateCommand request, CancellationToken ct) {
-        var book = await uow.Books.GetByIdAsync(request.BookId, ct)
-                   ?? throw new KeyNotFoundException($"Book {request.BookId} not found.");
+internal sealed class SetRateHandler(IUnitOfWork uow) : IRequestHandler<SetRateCommand, int> {
+    public async Task<int> Handle(SetRateCommand request, CancellationToken ct) {
+        if (request.BookIds.Count == 0)
+            return 0;
 
-        book.SetRate(request.Rate);
-        await uow.SaveChangesAsync(ct);
+        var books = await uow.Books.GetByIdsAsync(request.BookIds, ct);
+
+        foreach (var book in books)
+            book.SetRate(request.Rate);
+
+        return await uow.SaveChangesAsync(ct);
     }
 }

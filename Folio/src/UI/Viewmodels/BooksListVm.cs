@@ -249,36 +249,62 @@ public sealed partial class BooksListVm : ObservableObject {
     // ── Commands ─────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Sets a rating on the currently selected book. Accepts a BookRating name or its legacy
-    /// numeric value (1-5), so existing command parameters keep working.
+    /// Sets a rating on all checked books, or falls back to <see cref="SelectedBook"/>
+    /// when no checkboxes are selected. Accepts a <see cref="BookRating"/> name or its
+    /// legacy numeric value (1-5).
     /// </summary>
     [RelayCommand]
     private async Task SetRateFromString(string? value, CancellationToken ct = default) {
-        if (SelectedBook is null
-            || !Enum.TryParse<BookRating>(value, ignoreCase: true, out var rating)
+        if (!Enum.TryParse<BookRating>(value, ignoreCase: true, out var rating)
             || !Enum.IsDefined(rating))
             return;
 
-        var oldRating = SelectedBook.Rate;
-        if (oldRating == rating) return;
+        var targets = ResolveRatingTargets();
+        if (targets.Count == 0) return;
 
-        await SendAsync(new SetRateCommand(SelectedBook.BookId, rating), ct);
+        var changedTargets = targets.Where(b => b.Rate != rating).ToList();
+        if (changedTargets.Count == 0) return;
 
-        SelectedBook.Rate = rating;
-        BookRatingChanged?.Invoke(SelectedBook, oldRating, rating);
+        var ids = changedTargets.Select(b => b.BookId).ToList();
+        await SendAsync(new SetRateCommand(ids, rating), ct);
+
+        foreach (var book in changedTargets) {
+            var oldRating = book.Rate;
+            book.Rate = rating;
+            BookRatingChanged?.Invoke(book, oldRating, rating);
+        }
+        ClearSelection(targets, updateStatusBar: true);
     }
 
-    /// <summary>Clears the rating of the currently selected book.</summary>
+    /// <summary>
+    /// Clears the rating of all checked books, or falls back to <see cref="SelectedBook"/>
+    /// when no checkboxes are selected.
+    /// </summary>
     [RelayCommand]
     private async Task ClearRate(CancellationToken ct = default) {
-        if (SelectedBook is null) return;
+        var targets = ResolveRatingTargets();
+        if (targets.Count == 0) return;
 
-        var oldRate = SelectedBook.Rate;
-        if (oldRate is null) return;
+        var changedTargets = targets.Where(b => b.Rate is not null).ToList();
+        if (changedTargets.Count == 0) return;
 
-        await SendAsync(new ClearRateCommand(SelectedBook.BookId), ct);
-        SelectedBook.Rate = null;
-        BookRatingChanged?.Invoke(SelectedBook, oldRate, null);
+        var ids = changedTargets.Select(b => b.BookId).ToList();
+        await SendAsync(new ClearRateCommand(ids), ct);
+
+        foreach (var book in changedTargets) {
+            var oldRate = book.Rate;
+            book.Rate = null;
+            BookRatingChanged?.Invoke(book, oldRate, null);
+        }
+        ClearSelection(targets, updateStatusBar: true);
+    }
+
+    private IReadOnlyList<BookDetailsVm> ResolveRatingTargets() {
+        var checkedBooks = ResolveTargets(book: null);
+        if (checkedBooks.Count > 0)
+            return checkedBooks;
+
+        return SelectedBook is not null ? [SelectedBook] : [];
     }
 
     /// <summary>
@@ -304,6 +330,7 @@ public sealed partial class BooksListVm : ObservableObject {
             b.Read = markAsRead;
             BookReadingStatusChanged?.Invoke(b, oldValue);
         }
+        ClearSelection(targets, updateStatusBar: true);
     }
 
     /// <summary>Requests that the genre with the given code becomes a filter on the filters tab.</summary>
@@ -634,6 +661,29 @@ public sealed partial class BooksListVm : ObservableObject {
                     break;
             }
         }
+    }
+
+    /// <summary>
+    /// Clears checkbox selection for the specified books and updates
+    /// header/selection-dependent UI state.
+    /// </summary>
+    private void ClearSelection(IEnumerable<BookDetailsVm> books, bool updateStatusBar = false) {
+        var clearedAny = false;
+
+        foreach (var book in books) {
+            if (!book.IsSelected) continue;
+
+            book.SetIsSelectedSilent(false);
+            clearedAny = true;
+        }
+
+        if (!clearedAny) return;
+
+        RefreshSelectionState();
+        SelectionVersion++;
+
+        if (updateStatusBar)
+            _statusBar.ShowMessage(BuildSummary());
     }
 
     // ── Plugins ───────────────────────────────────────────────────────────────────
