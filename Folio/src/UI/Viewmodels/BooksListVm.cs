@@ -288,8 +288,8 @@ public sealed partial class BooksListVm : ObservableObject {
         var changedTargets = targets.Where(b => b.Rate is not null).ToList();
         if (changedTargets.Count == 0) return;
 
-        var oldRate = SelectedBook.Rate;
-        if (oldRate is null) return;
+        var ids = changedTargets.Select(b => b.BookId).ToList();
+        await SendAsync(new ClearRateCommand(ids), ct);
 
         foreach (var book in changedTargets) {
             var oldRate = book.Rate;
