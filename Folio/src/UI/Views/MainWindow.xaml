@@ -507,7 +507,7 @@
                                             <CheckBox
                                                 IsChecked="{Binding DataContext.FiltersTab.HideEmptyGenres,
                                                       RelativeSource={RelativeSource AncestorType=Window}}"
-                                                VerticalAlignment="Center" Margin="40,4,0,0"
+                                                VerticalAlignment="Center" Margin="15,4,0,0"
                                                 ToolTip="Hide genres with no books"
                                                 Content="hide empty" FontSize="10" Foreground="Gray" />
                                         </StackPanel>
