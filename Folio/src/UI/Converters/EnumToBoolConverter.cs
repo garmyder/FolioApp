@@ -1,4 +1,6 @@
-﻿using System.Globalization;
+﻿// src/UI/Converters/EnumToBoolConverter.cs
+
+using System.Globalization;
 using System.Windows.Data;
 
 namespace Folio.UI.Converters;

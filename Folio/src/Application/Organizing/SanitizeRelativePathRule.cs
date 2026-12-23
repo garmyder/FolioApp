@@ -1,5 +1,4 @@
-﻿
-// Folio.Application.Organizing/Rules/SanitizeRelativePathRule.cs
+﻿// Folio.Application.Organizing/SanitizeRelativePathRule.cs
 
 using Folio.Application.Organizing.Rules;
 using Folio.Naming;

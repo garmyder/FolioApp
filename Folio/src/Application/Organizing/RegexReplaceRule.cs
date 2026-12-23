@@ -1,4 +1,4 @@
-﻿// Folio.Application.Organizing/Rules/RegexReplaceRule.cs
+﻿// Folio.Application.Organizing/RegexReplaceRule.cs
 
 using System.Text.RegularExpressions;
 using Folio.Application.Organizing.Rules;

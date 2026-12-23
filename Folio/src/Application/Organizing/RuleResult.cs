@@ -1,4 +1,4 @@
-﻿// Folio.Application.Organizing/Rules/RuleResult.cs
+﻿// Folio.Application.Organizing/RuleResult.cs
 
 namespace Folio.Application.Organizing;
 

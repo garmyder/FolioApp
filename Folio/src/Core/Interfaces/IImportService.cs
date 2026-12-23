@@ -1,4 +1,5 @@
-﻿using Folio.Core.Domain;
+﻿// src/Core/Interfaces/IImportService.cs
+using Folio.Core.Domain;
 
 namespace Folio.Core.Interfaces;
 
@@ -8,7 +9,7 @@ public interface IImportService {
     /// Reports progress for each processed book via <paramref name="progress"/>.
     /// Throws <see cref="OperationCanceledException"/> and rolls back all changes on cancellation.
     /// </summary>
-    Task<ImportReport> ImportAsync(
+    Task<IImportReport> ImportAsync(
         string directoryPath,
         ScanOptions options,
         IProgress<ImportProgressEvent>? progress = null,

@@ -15,7 +15,7 @@ internal sealed class ImportService(
     LibraryDbContext db,
     ILibraryWorkGate gate,
     ILogger<ImportService> logger) : IImportService {
-    public async Task<ImportReport> ImportAsync(
+    public async Task<IImportReport> ImportAsync(
         string directoryPath,
         ScanOptions options,
         IProgress<ImportProgressEvent>? progress = null,
@@ -71,7 +71,7 @@ internal sealed class ImportService(
 
     // ── Core logic ────────────────────────────────────────────────────────
 
-    private async Task<ImportReport> ExecuteImportAsync(
+    private async Task<IImportReport> ExecuteImportAsync(
         string directoryPath,
         ScanOptions options,
         IProgress<ImportProgressEvent>? progress,

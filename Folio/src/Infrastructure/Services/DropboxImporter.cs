@@ -25,7 +25,7 @@ internal sealed class DropboxImporter(
     private enum FileOutcome { Imported, NotImported, DatabaseFailure }
 
     /// <inheritdoc />
-    public async Task<ImportReport> ImportAsync(
+    public async Task<IImportReport> ImportAsync(
         string dropboxFolder,
         string libraryFolder,
         IProgress<DropboxProgress>? progress = null,

@@ -14,7 +14,7 @@ public interface IDropboxActivityReporter {
     void PassProgress(DropboxProgress progress);
 
     /// <summary>The pass finished; the report counts added, skipped (duplicate) and failed files.</summary>
-    void PassCompleted(ImportReport report);
+    void PassCompleted(IImportReport report);
 
     /// <summary>The pass aborted with an error; files imported before it are already in the library.</summary>
     void PassFailed(string message);

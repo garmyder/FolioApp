@@ -1,4 +1,4 @@
-﻿// src/UI/Models/NullToBoolConverter.cs
+﻿// src/UI/Converters/NullToBoolConverter.cs
 
 using System.Globalization;
 using System.Windows.Data;

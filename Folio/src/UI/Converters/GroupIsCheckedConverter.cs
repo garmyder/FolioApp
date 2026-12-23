@@ -1,4 +1,6 @@
-﻿using System.Collections;
+﻿// src/UI/Converters/GroupIsCheckedConverter.cs
+
+using System.Collections;
 using System.Globalization;
 using System.Windows.Data;
 using Folio.UI.ViewModels;

@@ -1,3 +1,5 @@
+// src/Core/Interfaces/ScanOptions.cs
+
 namespace Folio.Core.Interfaces;
 
 /// <summary>Defines how the import operation interacts with existing database data.</summary>

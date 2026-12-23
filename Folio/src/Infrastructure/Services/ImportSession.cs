@@ -126,7 +126,7 @@ internal sealed class ImportSession {
     }
 
     /// <summary>Builds the final report; <paramref name="removed"/> is counted by the caller.</summary>
-    public ImportReport BuildReport(int removed = 0) =>
+    public IImportReport BuildReport(int removed = 0) =>
         new(_added, _updated, _skipped, removed, _failed, _errors);
 
     /// <summary>

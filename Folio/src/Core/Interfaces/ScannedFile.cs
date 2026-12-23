@@ -1,4 +1,6 @@
-﻿using Folio.Core.Domain;
+﻿// src/Core/Interfaces/ScannedFile.cs
+
+using Folio.Core.Domain;
 
 namespace Folio.Core.Interfaces;
 

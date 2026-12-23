@@ -1,4 +1,6 @@
-﻿namespace Folio.Core.Domain;
+﻿// src/Core/Domain/BookWithRelations.cs
+
+namespace Folio.Core.Domain;
 
 public sealed record BookWithRelations(
     Book Book,

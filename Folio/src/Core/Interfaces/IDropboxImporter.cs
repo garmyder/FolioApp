@@ -9,13 +9,13 @@ namespace Folio.Core.Interfaces;
 public interface IDropboxImporter {
     /// <summary>
     /// Files that cannot be imported (parse errors, name collisions, multi-book archives)
-    /// stay in the dropbox and are counted in <see cref="ImportReport.Failed"/>; duplicates
-    /// stay too and are counted in <see cref="ImportReport.Skipped"/>.
+    /// stay in the dropbox and are counted in <see cref="IImportReport.Failed"/>; duplicates
+    /// stay too and are counted in <see cref="IImportReport.Skipped"/>.
     /// Throws if the database save fails (the failing file is put back first).
     /// </summary>
     /// <param name="dropboxFolder">Folder to take new books from (scanned recursively).</param>
     /// <param name="libraryFolder">Root folder of the current library; placements are relative to it.</param>
-    Task<ImportReport> ImportAsync(
+    Task<IImportReport> ImportAsync(
         string dropboxFolder,
         string libraryFolder,
         IProgress<DropboxProgress>? progress = null,

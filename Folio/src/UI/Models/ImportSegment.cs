@@ -1,4 +1,6 @@
-﻿using System.Windows.Media;
+﻿// src/UI/Models/ImportSegment.cs
+
+using System.Windows.Media;
 using Folio.Core.Domain;
 
 namespace Folio.UI.Models;

@@ -1,6 +1,8 @@
-﻿namespace Folio.Core.Interfaces;
+﻿// src/Core/Interfaces/IImportReport.cs
 
-public sealed record ImportReport(
+namespace Folio.Core.Interfaces;
+
+public sealed record IImportReport(
     int Added,
     int Updated,
     int Skipped,

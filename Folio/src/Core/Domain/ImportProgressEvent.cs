@@ -1,4 +1,6 @@
-﻿namespace Folio.Core.Domain;
+﻿// src/Core/Domain/ImportProgressEvent.cs
+
+namespace Folio.Core.Domain;
 
 public enum ImportStatus { Added, Updated, Skipped, Failed }
 

@@ -1,4 +1,6 @@
-﻿using System.IO;
+﻿// Folio.Core/Interfaces/IEncodingDetector.cs
+
+using System.IO;
 using System.Text;
 
 namespace Folio.Core.Interfaces;

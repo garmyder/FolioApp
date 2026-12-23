@@ -1,4 +1,4 @@
-﻿// src/Core/ArchiveEntryPath.cs
+﻿// src/Core/Domain/ArchiveEntryPath.cs
 
 namespace Folio.Core.Domain;
 

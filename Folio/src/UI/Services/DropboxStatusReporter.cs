@@ -33,7 +33,7 @@ internal sealed class DropboxStatusReporter(IStatusBarService statusBar) : IDrop
     });
 
     /// <inheritdoc />
-    public void PassCompleted(ImportReport report) => RunOnUi(() => {
+    public void PassCompleted(IImportReport report) => RunOnUi(() => {
         if (_ownsBar) {
             var severity = report.Failed > 0 ? StatusSeverity.Warning
                 : report.Added > 0 ? StatusSeverity.Success
@@ -58,7 +58,7 @@ internal sealed class DropboxStatusReporter(IStatusBarService statusBar) : IDrop
         _ownsBar = false;
     });
 
-    private static string Summarize(ImportReport report) {
+    private static string Summarize(IImportReport report) {
         var parts = new List<string>();
         if (report.Added > 0) parts.Add($"added {report.Added}");
         if (report.Skipped > 0) parts.Add($"{report.Skipped} already in library");

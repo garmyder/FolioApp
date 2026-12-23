@@ -1,4 +1,4 @@
-﻿// Folio.Application.Organizing/Rules/IRenamingRuleFactory.cs
+﻿// Folio.Application.Organizing/IRenamingRuleFactory.cs
 
 using Folio.Contracts.Organizing;
 

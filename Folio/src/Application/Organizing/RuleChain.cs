@@ -1,4 +1,4 @@
-﻿// Folio.Application.Organizing/Rules/RuleChain.cs
+﻿// Folio.Application.Organizing/RuleChain.cs
 
 using Folio.Application.Organizing.Rules;
 

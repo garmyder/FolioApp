@@ -1,4 +1,4 @@
-﻿// Services/LibrarySwitchService.cs
+﻿// src/Infrastructure/Services/LibrarySwitchService.cs
 
 using System.IO;
 using Folio.Application.Library.Notifications;

@@ -1,4 +1,4 @@
-// src/UI/Views/Controls/BooksDataGridControl.xaml.cs
+// src/UI/Controls/BooksDataGridControl.xaml.cs
 
 using System.ComponentModel;
 using System.Windows;

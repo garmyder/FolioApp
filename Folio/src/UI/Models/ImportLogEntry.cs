@@ -1,4 +1,4 @@
-﻿//src/Folio/UI/Models
+﻿// src/UI/Models/ImportLogEntry.cs
 
 using Folio.Core.Domain;
 

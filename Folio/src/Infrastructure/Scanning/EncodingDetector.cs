@@ -1,4 +1,6 @@
-﻿using System.IO;
+﻿// src/Infrastructure/Scanning/EncodingDetector.cs
+
+using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using Folio.Core.Interfaces;

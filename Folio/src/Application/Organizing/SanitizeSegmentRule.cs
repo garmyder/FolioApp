@@ -1,4 +1,4 @@
-﻿// Folio.Application.Organizing/Rules/SanitizeSegmentRule.cs
+﻿// Folio.Application.Organizing/SanitizeSegmentRule.cs
 
 using Folio.Application.Organizing.Rules;
 using Folio.Naming;

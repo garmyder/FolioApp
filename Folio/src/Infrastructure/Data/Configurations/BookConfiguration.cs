@@ -1,4 +1,4 @@
-﻿// Configurations/BookConfiguration.cs
+﻿// Folio.Infrastructure/Data/Configurations/BookConfiguration.cs
 
 using Folio.Core.Domain;
 using Folio.Formats.Abstractions;

@@ -1,4 +1,6 @@
-﻿using System.IO;
+﻿// Folio.Core/Interfaces/IArchiveScanner.cs
+
+using System.IO;
 
 namespace Folio.Core.Interfaces;
 

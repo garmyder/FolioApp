@@ -1,4 +1,4 @@
-﻿// Folio.Formats.Abstractions/FormatRegistry.cs
+﻿// src/Infrastructure/Modules/FormatRegistry.cs
 
 using Folio.Formats.Abstractions;
 

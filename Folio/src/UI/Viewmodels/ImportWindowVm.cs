@@ -74,7 +74,7 @@ public partial class ImportWindowVm : ObservableObject {
     [ObservableProperty] private string _statusText = "Select a folder to start import.";
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasReport))]
-    private ImportReport? _report;
+    private IImportReport? _report;
 
     /// <summary>
     /// Active log filter. <c>null</c> = show all entries.
@@ -279,7 +279,7 @@ public partial class ImportWindowVm : ObservableObject {
 
     // ── Helpers ───────────────────────────────────────────────────────────
 
-    private static string BuildSummary(ImportReport r) {
+    private static string BuildSummary(IImportReport r) {
         var parts = new List<string> {
             $"added: {r.Added}",
             $"updated: {r.Updated}",

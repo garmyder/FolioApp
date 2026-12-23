@@ -1,4 +1,4 @@
-﻿// src/Application/Genres/Queries/GetUnverifiedGenres/GetGenreMappingsHandler.cs
+﻿// src/Application/Genres/Queries/GetGenresMapping/GetGenreMappingsHandler.cs
 
 using Folio.Contracts.DTOs;
 using Folio.Core.Interfaces;
