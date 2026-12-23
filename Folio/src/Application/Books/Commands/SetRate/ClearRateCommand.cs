@@ -1,5 +1,8 @@
-﻿using MediatR;
+﻿// src/Application/Books/Commands/SetRate/ClearRateCommand.cs
+
+using MediatR;
 
 namespace Folio.Application.Books.Commands.SetRate;
 
-public sealed record ClearRateCommand(long BookId) : IRequest;
+/// <summary>Clears the rating for one or more books.</summary>
+public sealed record ClearRateCommand(IReadOnlyList<long> BookIds) : IRequest<int>;

@@ -4,7 +4,6 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Folio.Contracts;
 using Folio.Contracts.DTOs;
-using Folio.Core.Domain;
 
 namespace Folio.UI.ViewModels;
 
