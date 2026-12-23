@@ -56,7 +56,7 @@
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_Library">
                 <MenuItem Header="_New" Command="{Binding CreateLibraryCommand}" />
-                <MenuItem Header="_Switch to" x:Name="OpenLibraryMenuItem"/>
+                <MenuItem Header="_Switch to" x:Name="OpenLibraryMenuItem" />
                 <MenuItem Header="_Delete" x:Name="DeleteLibraryMenuItem" />
                 <Separator />
                 <MenuItem Header="_Import Books" Command="{Binding ImportBooksCommand}" />
@@ -65,7 +65,7 @@
                 <Separator />
                 <MenuItem Header="E_xit" Click="MenuItem_Exit_Click" />
             </MenuItem>
-            <MenuItem Header="_Plugins" x:Name="PluginsMenuItem"/>
+            <MenuItem Header="_Plugins" x:Name="PluginsMenuItem" />
             <MenuItem Header="_Tools" x:Name="ToolsMenuItem">
                 <MenuItem Header="_Genre Mapping" Command="{Binding OpenGenreMappingCommand}" />
                 <MenuItem Header="Naming Rules" Command="{Binding OpenNamingRulesCommand}" />
@@ -121,23 +121,23 @@
             <!-- Right: item count -->
             <StatusBarItem Grid.Column="1" HorizontalAlignment="Right">
                 <TextBlock Foreground="#555" VerticalAlignment="Center">
-                    <Run Text="{Binding StatusBar.LibraryName, TargetNullValue=''}" FontWeight="Bold"/>
+                    <Run Text="{Binding StatusBar.LibraryName, TargetNullValue=''}" FontWeight="Bold" />
                     <Run>
                         <Run.Style>
                             <Style TargetType="Run">
-                                <Setter Property="Text" Value=": "/>
+                                <Setter Property="Text" Value=": " />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding StatusBar.LibraryName}" Value="{x:Null}">
-                                        <Setter Property="Text" Value=""/>
+                                        <Setter Property="Text" Value="" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding StatusBar.LibraryName}" Value="">
-                                        <Setter Property="Text" Value=""/>
+                                        <Setter Property="Text" Value="" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Run.Style>
                     </Run>
-                    <Run Text="{Binding StatusBar.LibraryCountText}"/>
+                    <Run Text="{Binding StatusBar.LibraryCountText}" />
                 </TextBlock>
             </StatusBarItem>
         </StatusBar>
@@ -309,309 +309,336 @@
                         <ColumnDefinition Width="*" MinWidth="200" />
                     </Grid.ColumnDefinitions>
 
-                    <Grid Grid.Column="0" Margin="6,6,4,6">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
+                    <DockPanel Grid.Column="0">
+                        <!-- Authors filter indicator -->
+                        <Border DockPanel.Dock="Top" Margin="6,6,4,0" Padding="6,3" CornerRadius="3" Background="#E3F2FD">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasAuthorFilter}" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
 
-                        <!-- Language filter -->
-                        <Expander Grid.Row="0" IsExpanded="True" Margin="0,0,0,6">
-                            <Expander.Header>
-                                <Grid Width="170">
-                                    <TextBlock Text="Language" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
-                                               Visibility="{Binding FiltersTab.SelectedLanguage, Converter={StaticResource NullToCollapsed}}">
-                                        <Hyperlink
-                                            Command="{Binding DataContext.FiltersTab.ClearLanguageCommand,
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center"
+                                           FontSize="14" FontWeight="Bold">
+                                    <Hyperlink Command="{Binding ClearAuthorFilterCommand}"
+                                               Foreground="#D32F2F" TextDecorations="{x:Null}"
+                                               ToolTip="Clear the authors filter">
+                                        ✕
+                                    </Hyperlink>
+                                </TextBlock>
+                                <TextBlock Text="{Binding AuthorFilter, StringFormat='Authors: {0}'}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </Border>
+                        <Grid Margin="6,6,4,6">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Language filter -->
+                            <Expander Grid.Row="0" IsExpanded="True" Margin="0,0,0,6">
+                                <Expander.Header>
+                                    <Grid Width="170">
+                                        <TextBlock Text="Language" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Visibility="{Binding FiltersTab.SelectedLanguage, Converter={StaticResource NullToCollapsed}}">
+                                            <Hyperlink
+                                                Command="{Binding DataContext.FiltersTab.ClearLanguageCommand,
                                                        RelativeSource={RelativeSource AncestorType=Window}}"
-                                            Foreground="#1565C0">
-                                            Clear
-                                        </Hyperlink>
-                                    </TextBlock>
-                                </Grid>
-                            </Expander.Header>
-                            <ItemsControl ItemsSource="{Binding FiltersTab.Languages}" Margin="4,4,0,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type vm:LanguageNodeVm}">
-                                        <Border Padding="4,3" CornerRadius="3" Cursor="Hand" Background="Transparent">
-                                            <Border.InputBindings>
-                                                <MouseBinding MouseAction="LeftClick"
-                                                              Command="{Binding DataContext.FiltersTab.SelectLanguageCommand,
+                                                Foreground="#1565C0">
+                                                Clear
+                                            </Hyperlink>
+                                        </TextBlock>
+                                    </Grid>
+                                </Expander.Header>
+                                <ItemsControl ItemsSource="{Binding FiltersTab.Languages}" Margin="4,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:LanguageNodeVm}">
+                                            <Border Padding="4,3" CornerRadius="3" Cursor="Hand" Background="Transparent">
+                                                <Border.InputBindings>
+                                                    <MouseBinding MouseAction="LeftClick"
+                                                                  Command="{Binding DataContext.FiltersTab.SelectLanguageCommand,
                                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                                              CommandParameter="{Binding}" />
-                                            </Border.InputBindings>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" Foreground="Black"
-                                                           FontWeight="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}}"
-                                                           FontSize="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}, ConverterParameter='size'}" />
-                                                <TextBlock Text="{Binding BookCount, StringFormat=' ({0})'}"
-                                                           Foreground="Blue" FontSize="11" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                            <Setter Property="Background" Value="#E3F2FD" />
-                                                        </DataTrigger>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter Property="Background" Value="#F5F5F5" />
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Expander>
+                                                                  CommandParameter="{Binding}" />
+                                                </Border.InputBindings>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" Foreground="Black"
+                                                               FontWeight="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}}"
+                                                               FontSize="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}, ConverterParameter='size'}" />
+                                                    <TextBlock Text="{Binding BookCount, StringFormat=' ({0})'}"
+                                                               Foreground="Blue" FontSize="11" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="#E3F2FD" />
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="#F5F5F5" />
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
 
-                        <!-- Reading filter -->
-                        <Expander Grid.Row="1" IsExpanded="True" Margin="0,0,0,6">
-                            <Expander.Header>
-                                <Grid Width="170">
-                                    <TextBlock Text="Reading" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
-                                               Visibility="{Binding FiltersTab.SelectedReading, Converter={StaticResource NullToCollapsed}}">
-                                        <Hyperlink
-                                            Command="{Binding DataContext.FiltersTab.ClearReadingCommand,
+                            <!-- Reading filter -->
+                            <Expander Grid.Row="1" IsExpanded="True" Margin="0,0,0,6">
+                                <Expander.Header>
+                                    <Grid Width="170">
+                                        <TextBlock Text="Reading" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Visibility="{Binding FiltersTab.SelectedReading, Converter={StaticResource NullToCollapsed}}">
+                                            <Hyperlink
+                                                Command="{Binding DataContext.FiltersTab.ClearReadingCommand,
                                                        RelativeSource={RelativeSource AncestorType=Window}}"
-                                            Foreground="#1565C0">
-                                            Clear
-                                        </Hyperlink>
-                                    </TextBlock>
-                                </Grid>
-                            </Expander.Header>
-                            <ItemsControl ItemsSource="{Binding FiltersTab.ReadingStatuses}" Margin="4,4,0,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type vm:ReadingNodeVm}">
-                                        <Border Padding="4,3" CornerRadius="3" Cursor="Hand" Background="Transparent">
-                                            <Border.InputBindings>
-                                                <MouseBinding MouseAction="LeftClick"
-                                                              Command="{Binding DataContext.FiltersTab.SelectReadingCommand,
+                                                Foreground="#1565C0">
+                                                Clear
+                                            </Hyperlink>
+                                        </TextBlock>
+                                    </Grid>
+                                </Expander.Header>
+                                <ItemsControl ItemsSource="{Binding FiltersTab.ReadingStatuses}" Margin="4,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:ReadingNodeVm}">
+                                            <Border Padding="4,3" CornerRadius="3" Cursor="Hand" Background="Transparent">
+                                                <Border.InputBindings>
+                                                    <MouseBinding MouseAction="LeftClick"
+                                                                  Command="{Binding DataContext.FiltersTab.SelectReadingCommand,
                                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                                              CommandParameter="{Binding}" />
-                                            </Border.InputBindings>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" Foreground="Black"
-                                                           FontWeight="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}}"
-                                                           FontSize="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}, ConverterParameter='size'}" />
-                                                <TextBlock Text="{Binding BookCount, StringFormat=' ({0})'}"
-                                                           Foreground="Blue" FontSize="11" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                            <Setter Property="Background" Value="#E3F2FD" />
-                                                        </DataTrigger>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter Property="Background" Value="#F5F5F5" />
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Expander>
+                                                                  CommandParameter="{Binding}" />
+                                                </Border.InputBindings>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" Foreground="Black"
+                                                               FontWeight="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}}"
+                                                               FontSize="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}, ConverterParameter='size'}" />
+                                                    <TextBlock Text="{Binding BookCount, StringFormat=' ({0})'}"
+                                                               Foreground="Blue" FontSize="11" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="#E3F2FD" />
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="#F5F5F5" />
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
 
-                        <!-- Rating filter -->
-                        <Expander Grid.Row="2" IsExpanded="True" Margin="0,0,0,6">
-                            <Expander.Header>
-                                <Grid Width="170">
-                                    <TextBlock Text="Rating" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
-                                               Visibility="{Binding FiltersTab.SelectedRating, Converter={StaticResource NullToCollapsed}}">
-                                        <Hyperlink
-                                            Command="{Binding DataContext.FiltersTab.ClearRatingCommand,
+                            <!-- Rating filter -->
+                            <Expander Grid.Row="2" IsExpanded="True" Margin="0,0,0,6">
+                                <Expander.Header>
+                                    <Grid Width="170">
+                                        <TextBlock Text="Rating" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Visibility="{Binding FiltersTab.SelectedRating, Converter={StaticResource NullToCollapsed}}">
+                                            <Hyperlink
+                                                Command="{Binding DataContext.FiltersTab.ClearRatingCommand,
                                                        RelativeSource={RelativeSource AncestorType=Window}}"
-                                            Foreground="#1565C0">
-                                            Clear
-                                        </Hyperlink>
-                                    </TextBlock>
-                                </Grid>
-                            </Expander.Header>
-                            <ItemsControl ItemsSource="{Binding FiltersTab.Ratings}" Margin="4,4,0,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type vm:RatingNodeVm}">
-                                        <Border Padding="4,3" CornerRadius="3" Cursor="Hand" Background="Transparent">
-                                            <Border.InputBindings>
-                                                <MouseBinding MouseAction="LeftClick"
-                                                              Command="{Binding DataContext.FiltersTab.SelectRatingCommand,
+                                                Foreground="#1565C0">
+                                                Clear
+                                            </Hyperlink>
+                                        </TextBlock>
+                                    </Grid>
+                                </Expander.Header>
+                                <ItemsControl ItemsSource="{Binding FiltersTab.Ratings}" Margin="4,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:RatingNodeVm}">
+                                            <Border Padding="4,3" CornerRadius="3" Cursor="Hand" Background="Transparent">
+                                                <Border.InputBindings>
+                                                    <MouseBinding MouseAction="LeftClick"
+                                                                  Command="{Binding DataContext.FiltersTab.SelectRatingCommand,
                                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                                              CommandParameter="{Binding}" />
-                                            </Border.InputBindings>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Image Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center"
-                                                       Source="{Binding IconUri}" RenderOptions.BitmapScalingMode="HighQuality" />
-                                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" Foreground="Black"
-                                                           FontWeight="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}}"
-                                                           FontSize="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}, ConverterParameter='size'}" />
-                                                <TextBlock Text="{Binding BookCount, StringFormat=' ({0})'}"
-                                                           Foreground="Blue" FontSize="11" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                            <Setter Property="Background" Value="#E3F2FD" />
-                                                        </DataTrigger>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter Property="Background" Value="#F5F5F5" />
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Expander>
+                                                                  CommandParameter="{Binding}" />
+                                                </Border.InputBindings>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Image Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center"
+                                                           Source="{Binding IconUri}" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" Foreground="Black"
+                                                               FontWeight="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}}"
+                                                               FontSize="{Binding IsSelected, Converter={StaticResource BoolToFontWeight}, ConverterParameter='size'}" />
+                                                    <TextBlock Text="{Binding BookCount, StringFormat=' ({0})'}"
+                                                               Foreground="Blue" FontSize="11" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="#E3F2FD" />
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="#F5F5F5" />
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
 
-                        <!-- Genre filter -->
-                        <Expander Grid.Row="3" IsExpanded="True">
-                            <Expander.Header>
-                                <Grid Width="170">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="Genres" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        <CheckBox
-                                            IsChecked="{Binding DataContext.FiltersTab.HideEmptyGenres,
+                            <!-- Genre filter -->
+                            <Expander Grid.Row="3" IsExpanded="True">
+                                <Expander.Header>
+                                    <Grid Width="170">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="Genres" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <CheckBox
+                                                IsChecked="{Binding DataContext.FiltersTab.HideEmptyGenres,
                                                       RelativeSource={RelativeSource AncestorType=Window}}"
-                                            VerticalAlignment="Center" Margin="6,4,0,0"
-                                            ToolTip="Hide genres with no books"
-                                            Content="hide empty" FontSize="10" Foreground="Gray" />
-                                    </StackPanel>
-                                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
-                                               Visibility="{Binding FiltersTab.SelectedGenre, Converter={StaticResource NullToCollapsed}}">
-                                        <Hyperlink
-                                            Command="{Binding DataContext.FiltersTab.ClearGenreCommand,
+                                                VerticalAlignment="Center" Margin="40,4,0,0"
+                                                ToolTip="Hide genres with no books"
+                                                Content="hide empty" FontSize="10" Foreground="Gray" />
+                                        </StackPanel>
+                                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Visibility="{Binding FiltersTab.SelectedGenre, Converter={StaticResource NullToCollapsed}}">
+                                            <Hyperlink
+                                                Command="{Binding DataContext.FiltersTab.ClearGenreCommand,
                                                        RelativeSource={RelativeSource AncestorType=Window}}"
-                                            Foreground="#1565C0">
-                                            Clear
-                                        </Hyperlink>
-                                    </TextBlock>
-                                </Grid>
-                            </Expander.Header>
+                                                Foreground="#1565C0">
+                                                Clear
+                                            </Hyperlink>
+                                        </TextBlock>
+                                    </Grid>
+                                </Expander.Header>
 
-                            <TreeView ItemsSource="{Binding FiltersTab.GenreTreeRoot}"
-                                      SelectedItemChanged="GenreTreeView_SelectedItemChanged"
-                                      BorderThickness="0" Background="Transparent" Margin="4,4,0,0"
-                                      ScrollViewer.VerticalScrollBarVisibility="Auto">
-                                <TreeView.ItemTemplate>
-                                    <HierarchicalDataTemplate DataType="{x:Type vm:GenreNodeVm}"
-                                                              ItemsSource="{Binding Children}">
-                                        <Border Padding="3,2" CornerRadius="3" Background="Transparent"
-                                                Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                            <Border.ContextMenu>
-                                                <ContextMenu>
-                                                    <MenuItem Header="Copy code" Command="{Binding CopyCodeCommand}" />
-                                                </ContextMenu>
-                                            </Border.ContextMenu>
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                            <Setter Property="Background" Value="#E3F2FD" />
-                                                        </DataTrigger>
-                                                        <MultiDataTrigger>
-                                                            <MultiDataTrigger.Conditions>
-                                                                <Condition Binding="{Binding IsSelectable}" Value="True" />
-                                                                <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsMouseOver}" Value="True" />
-                                                            </MultiDataTrigger.Conditions>
-                                                            <Setter Property="Background" Value="#F5F5F5" />
-                                                        </MultiDataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                            <Border.InputBindings>
-                                                <MouseBinding MouseAction="LeftClick"
-                                                              Command="{Binding DataContext.FiltersTab.SelectGenreCommand,
+                                <TreeView ItemsSource="{Binding FiltersTab.GenreTreeRoot}"
+                                          SelectedItemChanged="GenreTreeView_SelectedItemChanged"
+                                          BorderThickness="0" Background="Transparent" Margin="4,4,0,0"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <TreeView.ItemTemplate>
+                                        <HierarchicalDataTemplate DataType="{x:Type vm:GenreNodeVm}"
+                                                                  ItemsSource="{Binding Children}">
+                                            <Border Padding="3,2" CornerRadius="3" Background="Transparent"
+                                                    Visibility="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <Border.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Copy code" Command="{Binding CopyCodeCommand}" />
+                                                    </ContextMenu>
+                                                </Border.ContextMenu>
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="#E3F2FD" />
+                                                            </DataTrigger>
+                                                            <MultiDataTrigger>
+                                                                <MultiDataTrigger.Conditions>
+                                                                    <Condition Binding="{Binding IsSelectable}" Value="True" />
+                                                                    <Condition Binding="{Binding RelativeSource={RelativeSource Self}, Path=IsMouseOver}" Value="True" />
+                                                                </MultiDataTrigger.Conditions>
+                                                                <Setter Property="Background" Value="#F5F5F5" />
+                                                            </MultiDataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Border.InputBindings>
+                                                    <MouseBinding MouseAction="LeftClick"
+                                                                  Command="{Binding DataContext.FiltersTab.SelectGenreCommand,
                                                                   RelativeSource={RelativeSource AncestorType=Window}}"
-                                                              CommandParameter="{Binding}" />
-                                            </Border.InputBindings>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="#222" />
-                                                            <Setter Property="FontWeight" Value="Normal" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsRoot}" Value="True">
-                                                                    <Setter Property="Foreground" Value="#1565C0" />
-                                                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                    <Setter Property="Foreground" Value="Black" />
-                                                                    <Setter Property="FontWeight" Value="Bold" />
-                                                                    <Setter Property="FontSize" Value="14" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                                <TextBlock Foreground="Blue" FontSize="11" VerticalAlignment="Center"
-                                                           Text="{Binding BookCount, StringFormat=' ({0})'}">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Visibility"
-                                                                    Value="{Binding IsSelectable, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding BookCount}" Value="0">
-                                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                            </StackPanel>
-                                        </Border>
-                                    </HierarchicalDataTemplate>
-                                </TreeView.ItemTemplate>
+                                                                  CommandParameter="{Binding}" />
+                                                </Border.InputBindings>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="#222" />
+                                                                <Setter Property="FontWeight" Value="Normal" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsRoot}" Value="True">
+                                                                        <Setter Property="Foreground" Value="#1565C0" />
+                                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                        <Setter Property="Foreground" Value="Black" />
+                                                                        <Setter Property="FontWeight" Value="Bold" />
+                                                                        <Setter Property="FontSize" Value="14" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock Foreground="Blue" FontSize="11" VerticalAlignment="Center"
+                                                               Text="{Binding BookCount, StringFormat=' ({0})'}">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility"
+                                                                        Value="{Binding IsSelectable, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding BookCount}" Value="0">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Border>
+                                        </HierarchicalDataTemplate>
+                                    </TreeView.ItemTemplate>
 
-                                <TreeView.ItemContainerStyle>
-                                    <Style TargetType="TreeViewItem">
-                                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                                        <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="TreeViewItem">
-                                                    <StackPanel>
-                                                        <Grid x:Name="NodeRowGrid">
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto" />
-                                                                <ColumnDefinition Width="*" />
-                                                            </Grid.ColumnDefinitions>
-                                                            <ToggleButton Grid.Column="0"
-                                                                          IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
-                                                                          Visibility="{Binding IsRoot, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                                                          Width="16" Height="16" Margin="0,2,2,0"
-                                                                          VerticalAlignment="Center"
-                                                                          Style="{StaticResource TreeToggleStyle}" />
-                                                            <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" />
-                                                        </Grid>
-                                                        <ItemsPresenter Margin="12,0,0,0"
-                                                                        Visibility="{Binding IsExpanded,
+                                    <TreeView.ItemContainerStyle>
+                                        <Style TargetType="TreeViewItem">
+                                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                            <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="TreeViewItem">
+                                                        <StackPanel>
+                                                            <Grid x:Name="NodeRowGrid">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <ToggleButton Grid.Column="0"
+                                                                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                              Visibility="{Binding IsRoot, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                                              Width="16" Height="16" Margin="0,2,2,0"
+                                                                              VerticalAlignment="Center"
+                                                                              Style="{StaticResource TreeToggleStyle}" />
+                                                                <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" />
+                                                            </Grid>
+                                                            <ItemsPresenter Margin="12,0,0,0"
+                                                                            Visibility="{Binding IsExpanded,
                                                                             RelativeSource={RelativeSource TemplatedParent},
                                                                             Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                                    </StackPanel>
-                                                    <ControlTemplate.Triggers>
-                                                        <DataTrigger Binding="{Binding IsRoot}" Value="False">
-                                                            <Setter TargetName="NodeRowGrid" Property="Margin" Value="14,0,0,0" />
-                                                        </DataTrigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </TreeView.ItemContainerStyle>
-                            </TreeView>
-                        </Expander>
-                    </Grid>
+                                                        </StackPanel>
+                                                        <ControlTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding IsRoot}" Value="False">
+                                                                <Setter TargetName="NodeRowGrid" Property="Margin" Value="14,0,0,0" />
+                                                            </DataTrigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </TreeView.ItemContainerStyle>
+                                </TreeView>
+                            </Expander>
+                        </Grid>
+                    </DockPanel>
 
                     <GridSplitter Grid.Column="1" Width="5"
                                   HorizontalAlignment="Stretch"

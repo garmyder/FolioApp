@@ -56,6 +56,12 @@ public sealed class AppSettings {
     /// </summary>
     public Dictionary<string, string> DropboxFolderByLibrary { get; set; } = new();
 
+    /// <summary>
+    /// Authors text filter for each known library, keyed by the library's <c>.db</c> file path.
+    /// A missing entry means no filter.
+    /// </summary>
+    public Dictionary<string, string> AuthorFilterByLibrary { get; set; } = new();
+
     /// <summary>Interval between dropbox folder checks, in seconds. Default is 30.</summary>
     public int DropboxPollIntervalSeconds { get; set; } = 30;
 

@@ -8,22 +8,16 @@ namespace Folio.Application.Books.Queries.GetFilterOptions;
 
 internal sealed class GetFilterOptionsHandler(IUnitOfWork uow, AppSettings appSettings)
     : IRequestHandler<GetFilterOptionsQuery, FilterOptionsDto> {
-    public async Task<FilterOptionsDto> Handle(
-        GetFilterOptionsQuery request, CancellationToken ct) {
-        var languagesTask = uow.Books.GetAllLanguagesAsync(ct);
-        var genresTask = uow.Books.GetAllGenresAsync(appSettings.LanguageCode, ct);
+    /// <inheritdoc/>
+    public async Task<FilterOptionsDto> Handle(GetFilterOptionsQuery request, CancellationToken ct) {
+        var ids = request.AuthorIds;
 
-        // Counters are computed with dedicated GROUP BY queries instead of loading
-        // the full book graph (Authors/Genres/Series/...) just to count two scalar fields.
-        var readingTask = uow.Books.GetReadingCountersAsync(ct);
-        var ratingTask = uow.Books.GetRatingCountersAsync(ct);
+        // Sequential on purpose: a DbContext does not support parallel operations.
+        var languages = await uow.Books.GetAllLanguagesAsync(ids, ct);
+        var genres = await uow.Books.GetAllGenresAsync(appSettings.LanguageCode, ids, ct);
+        var reading = await uow.Books.GetReadingCountersAsync(ids, ct);
+        var ratings = await uow.Books.GetRatingCountersAsync(ids, ct);
 
-        await Task.WhenAll(languagesTask, genresTask, readingTask, ratingTask);
-
-        return new FilterOptionsDto(
-            await languagesTask,
-            await genresTask,
-            await readingTask,
-            await ratingTask);
+        return new FilterOptionsDto(languages, genres, reading, ratings);
     }
 }

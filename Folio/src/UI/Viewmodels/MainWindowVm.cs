@@ -56,8 +56,17 @@ public sealed partial class MainWindowVm : ObservableObject {
 
     public ICollectionView AuthorsView { get; }
 
-    [ObservableProperty] private string _authorFilter = string.Empty;
-    partial void OnAuthorFilterChanged(string value) => AuthorsView.Refresh();
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasAuthorFilter))]
+    private string _authorFilter = string.Empty;
+
+    /// <summary>Whether the authors text filter limits the library view.</summary>
+    public bool HasAuthorFilter => !string.IsNullOrWhiteSpace(AuthorFilter);
+
+    partial void OnAuthorFilterChanged(string value) {
+        RememberAuthorFilter(value);
+        AuthorsView.Refresh();
+        _filtersTabInitialized = false; // counters and books depend on the author scope
+    }
 
     [ObservableProperty] private AuthorListItemVm? _selectedAuthor;
 
@@ -149,7 +158,7 @@ public sealed partial class MainWindowVm : ObservableObject {
     private async Task EnsureFiltersTabInitializedAsync() {
         if (_filtersTabInitialized) return;
 
-        await Task.Run(() => FiltersTab.InitializeAsync());
+        await FiltersTab.InitializeAsync();
         _filtersTabInitialized = true;
     }
 
@@ -196,10 +205,9 @@ public sealed partial class MainWindowVm : ObservableObject {
         RatingFilters = [.. RatingPresentations.Author.Spectrum
             .Select(entry => new AuthorRatingFilterItemVm(entry, () => AuthorsView.Refresh()))];
         AuthorsView.Filter = o =>
-            o is AuthorListItemVm a &&
-            (string.IsNullOrWhiteSpace(AuthorFilter) ||
-             a.Name.StartsWith(AuthorFilter, StringComparison.OrdinalIgnoreCase)) &&
-            IsRatingVisible(a.Rating);
+            o is AuthorListItemVm a && MatchesNameFilter(a) && IsRatingVisible(a.Rating);
+
+        FiltersTab.AuthorScope = GetAuthorScope;
 
         AuthorBooks.BooksDeleted += OnAuthorBooksDeleted;
 
@@ -260,10 +268,23 @@ public sealed partial class MainWindowVm : ObservableObject {
             _statusBar.ShowMessage($"Failed to apply genre filter: {ex.Message}", StatusSeverity.Error);
         }
     }
+
+    private bool MatchesNameFilter(AuthorListItemVm author) =>
+        string.IsNullOrWhiteSpace(AuthorFilter) ||
+        author.Name.StartsWith(AuthorFilter, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Ids of the authors matching the text filter, or null when the filter is empty.</summary>
+    private IReadOnlyList<long>? GetAuthorScope() =>
+        string.IsNullOrWhiteSpace(AuthorFilter)
+            ? null
+            : _authors.Where(MatchesNameFilter).Select(a => a.AuthorId).ToList();
+
     // ── Commands ─────────────────────────────────────────────────────────
 
     [RelayCommand]
     private async Task LoadAuthorsAsync(CancellationToken ct = default) {
+        AuthorFilter = RestoreAuthorFilter();
+
         if (!HasLibrary) {
             SelectedAuthor = null;
             _authors.Clear();
@@ -739,6 +760,29 @@ public sealed partial class MainWindowVm : ObservableObject {
         AuthorsView.SortDescriptions.Add(new SortDescription(column.Property, _authorSortDirection));
         if (column.Property != nameof(AuthorListItemVm.Name))
             AuthorsView.SortDescriptions.Add(new SortDescription(nameof(AuthorListItemVm.Name), ListSortDirection.Ascending));
+    }
+
+    /// <summary>Returns the saved filter of the active library, or an empty string.</summary>
+    private string RestoreAuthorFilter() =>
+        _libraryRegistry.CurrentLibraryPath is { } path
+            ? _settings.AuthorFilterByLibrary.GetValueOrDefault(path, string.Empty)
+            : string.Empty;
+
+    /// <summary>Stores the filter of the active library in memory; it is persisted with the settings.</summary>
+    private void RememberAuthorFilter(string filter) {
+        if (_libraryRegistry.CurrentLibraryPath is not { } path) return;
+
+        if (string.IsNullOrWhiteSpace(filter))
+            _settings.AuthorFilterByLibrary.Remove(path);
+        else
+            _settings.AuthorFilterByLibrary[path] = filter;
+    }
+
+    /// <summary>Resets the authors filter and reloads the filters tab for the whole library.</summary>
+    [RelayCommand]
+    private async Task ClearAuthorFilterAsync() {
+        AuthorFilter = string.Empty; // also forgets the saved value and invalidates the tab
+        await EnsureFiltersTabInitializedAsync();
     }
 
     // ── MediatR helpers ──────────────────────────────────────────────────

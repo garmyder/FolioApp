@@ -13,7 +13,7 @@ internal sealed class GetFilteredBooksHandler(IUnitOfWork uow, IAppLanguageServi
     public async Task<IReadOnlyList<BookDto>> Handle(
         GetFilteredBooksQuery request, CancellationToken ct) {
         var books = await uow.Books.GetFilteredAsync(
-            request.Languages, request.Genres, request.IncludeSubgenres, ct);
+            request.Languages, request.Genres, request.IncludeSubgenres, request.AuthorIds, ct);
 
         // Reading status filter (AND condition)
         if (!string.IsNullOrEmpty(request.ReadingStatus)) {

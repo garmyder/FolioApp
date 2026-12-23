@@ -35,20 +35,25 @@ public interface IBookRepository : IRepository<Book> {
         IReadOnlyList<string> languages,
         IReadOnlyList<string> genres,
         bool matchAll,
+        IReadOnlyList<long>? authorIds = null, // authorIds: null means the whole library, an empty list matches no books.
         CancellationToken ct = default);
 
-    Task<IReadOnlyList<LanguageDto>> GetAllLanguagesAsync(CancellationToken ct = default);
-    Task<IReadOnlyList<GenreDto>> GetAllGenresAsync(string languageCode, CancellationToken ct = default);
+    Task<IReadOnlyList<LanguageDto>> GetAllLanguagesAsync(
+        IReadOnlyList<long>? authorIds = null, CancellationToken ct = default);
 
-    /// <summary>
-    /// Computes read/unread counts directly in the database (no relation loading).
-    /// </summary>
-    Task<ReadingCountersDto> GetReadingCountersAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<GenreDto>> GetAllGenresAsync(
+        string languageCode, IReadOnlyList<long>? authorIds = null, CancellationToken ct = default);
+
+
+    /// <summary>Computes read/unread counts directly in the database.</summary>
+    Task<ReadingCountersDto> GetReadingCountersAsync(
+        IReadOnlyList<long>? authorIds = null, CancellationToken ct = default);
 
     /// <summary>
     /// Computes per-rating counts directly in the database (no relation loading).
     /// </summary>
-    Task<RatingCountersDto> GetRatingCountersAsync(CancellationToken ct = default);
+    Task<RatingCountersDto> GetRatingCountersAsync(
+        IReadOnlyList<long>? authorIds = null, CancellationToken ct = default);
 
     /// <summary>
     /// Adds a single book to a collection.
@@ -82,7 +87,9 @@ public interface IBookRepository : IRepository<Book> {
     /// </summary>
     Task<int> GetTotalCountAsync(CancellationToken ct = default);
 
-    /// <summary>Returns every book that has at least one of the given authors, with Authors loaded.</summary>
+    /// <summary>
+    /// Returns every book that has at least one of the given authors, with Authors loaded.
+    /// </summary>
     Task<IReadOnlyList<Book>> GetByAuthorIdsAsync(IReadOnlyList<long> authorIds, CancellationToken ct = default);
 
     /// <summary>

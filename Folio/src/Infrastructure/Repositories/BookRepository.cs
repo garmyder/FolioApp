@@ -57,8 +57,10 @@ internal sealed class BookRepository(LibraryDbContext db)
         IReadOnlyList<string> languages,
         IReadOnlyList<string> genres,
         bool matchAll,
+        IReadOnlyList<long>? authorIds = null,
         CancellationToken ct = default) {
-        var query = WithRelations.AsNoTracking();
+
+        var query = InScope(WithRelations.AsNoTracking(), authorIds);
 
         // 1. Filter by language codes if any are selected
         if (languages is { Count: > 0 })
@@ -132,26 +134,29 @@ internal sealed class BookRepository(LibraryDbContext db)
 
     /// <inheritdoc/>
     public async Task<IReadOnlyList<LanguageDto>> GetAllLanguagesAsync(
-        CancellationToken ct = default) {
+        IReadOnlyList<long>? authorIds = null, CancellationToken ct = default) {
+        var counts = await InScope(Db.Books, authorIds)
+            .Where(b => b.Language != null)
+            .GroupBy(b => b.Language!.Code)
+            .Select(g => new { Code = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Code, x => x.Count, ct);
+
+        // All languages are returned, including those without books in scope.
         var languages = await Db.Set<Language>()
-            // .Where(l => l.Books.Any()) // get all the languages, not just the ones in the books
-            .Select(l => new LanguageDto(
-                l.Code,
-                l.Name,
-                l.Books.Count
-            ))
+            .Select(l => new { l.Code, l.Name })
             .ToListAsync(ct);
 
         return languages
+            .Select(l => new LanguageDto(l.Code, l.Name, counts.GetValueOrDefault(l.Code)))
             .OrderBy(l => l.DisplayName)
             .ToList();
     }
 
     /// <inheritdoc/>
     public async Task<IReadOnlyList<GenreDto>> GetAllGenresAsync(
-        string languageCode, CancellationToken ct = default) {
-        // Single GROUP BY instead of one correlated subquery per genre (was O(genres) round-trips).
-        var bookCounts = await Db.Set<BookGenre>()
+        string languageCode, IReadOnlyList<long>? authorIds = null, CancellationToken ct = default) {
+        var bookCounts = await InScope(Db.Books, authorIds)
+            .SelectMany(b => b.Genres)
             .GroupBy(bg => bg.GenreId)
             .Select(g => new { GenreId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.GenreId, x => x.Count, ct);
@@ -183,17 +188,20 @@ internal sealed class BookRepository(LibraryDbContext db)
     }
 
     /// <inheritdoc/>
-    public async Task<ReadingCountersDto> GetReadingCountersAsync(CancellationToken ct = default) {
-        var readCount = await Db.Books.CountAsync(b => b.Read, ct);
-        var totalCount = await Db.Books.CountAsync(ct);
+    public async Task<ReadingCountersDto> GetReadingCountersAsync(
+        IReadOnlyList<long>? authorIds = null, CancellationToken ct = default) {
+        var books = InScope(Db.Books, authorIds);
+        var readCount = await books.CountAsync(b => b.Read, ct);
+        var totalCount = await books.CountAsync(ct);
         return new ReadingCountersDto(readCount, totalCount - readCount);
     }
 
     /// <inheritdoc/>
-    public async Task<RatingCountersDto> GetRatingCountersAsync(CancellationToken ct = default) {
+    public async Task<RatingCountersDto> GetRatingCountersAsync(
+        IReadOnlyList<long>? authorIds = null, CancellationToken ct = default) {
         // Unrated books (null) are grouped under key 0; the key is non-nullable
         // as required by ToDictionaryAsync's notnull constraint.
-        var counts = await Db.Books
+        var counts = await InScope(Db.Books, authorIds)
             .GroupBy(b => (int)(b.Rate ?? 0))
             .Select(g => new { Rate = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Rate, x => x.Count, ct);
@@ -323,4 +331,10 @@ internal sealed class BookRepository(LibraryDbContext db)
             .Include(b => b.Language)
             .Where(b => ids.Contains(b.BookId))
             .ToListAsync(ct);
+
+    /// <summary>Limits books to the given authors; <c>null</c> leaves the query unchanged.</summary>
+    private static IQueryable<Book> InScope(IQueryable<Book> books, IReadOnlyList<long>? authorIds) =>
+        authorIds is null
+            ? books
+            : books.Where(b => b.Authors.Any(a => authorIds.Contains(a.AuthorId)));
 }

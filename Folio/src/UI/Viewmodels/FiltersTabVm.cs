@@ -26,6 +26,9 @@ public sealed partial class FiltersTabVm : ObservableObject {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IStatusBarService _statusBar;
     private CancellationTokenSource? _filterCts;
+    private bool HasActiveFilters =>
+        SelectedLanguage is not null || SelectedReading is not null ||
+        SelectedRating is not null || SelectedGenre is not null;
 
     // ── Filter trees & lists ──────────────────────────────────────────────
 
@@ -33,6 +36,9 @@ public sealed partial class FiltersTabVm : ObservableObject {
     public ObservableCollection<ReadingNodeVm> ReadingStatuses { get; } = [];
     public ObservableCollection<RatingNodeVm> Ratings { get; } = [];
     public ObservableCollection<GenreNodeVm> GenreTreeRoot { get; } = [];
+
+    /// <summary>Supplies the author ids that limit this tab; a null result means the whole library.</summary>
+    public Func<IReadOnlyList<long>?> AuthorScope { get; set; } = static () => null;
 
     private readonly List<GenreNodeVm> _allGenreNodes = [];
 
@@ -85,12 +91,17 @@ public sealed partial class FiltersTabVm : ObservableObject {
         // No _statusBar.ReportProgress() here — same reasoning as ApplyFiltersAsync:
         // the tab's own overlay is the busy indicator while this tab is visible.
         try {
-            var options = await SendAsync(new GetFilterOptionsQuery(), ct);
+            var options = await SendAsync(new GetFilterOptionsQuery(AuthorIds: AuthorScope()), ct);
 
             RebuildLanguages(options.Languages);
             RebuildReadingStatuses(options.ReadingCounters);
             RebuildRatings(options.RatingCounters);
             RebuildGenreTree(options.Genres);
+
+            if (HasActiveFilters) {
+                await ApplyFiltersAsync();
+                return;
+            }
 
             System.Windows.Application.Current.Dispatcher.Invoke(() => Books.Clear());
 
@@ -225,7 +236,8 @@ public sealed partial class FiltersTabVm : ObservableObject {
                 Genres: genres,
                 IncludeSubgenres: true,
                 ReadingStatus: SelectedReading?.Code,
-                RatingCode: SelectedRating?.Code);
+                RatingCode: SelectedRating?.Code,
+                AuthorIds: AuthorScope());
 
             var dtos = await SendAsync(query, ct);
             Books.UpdateBooks(dtos);
@@ -523,15 +535,11 @@ public sealed partial class FiltersTabVm : ObservableObject {
 
     // ── MediatR helper ───────────────────────────────────────────────────
 
-    // private Task<T> SendAsync<T>(IRequest<T> request, CancellationToken ct = default) =>
-    //     Task.Run(async () => {
-    //         await using var scope = _scopeFactory.CreateAsyncScope();
-    //         var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-    //         return await mediator.Send(request, ct);
-    //     }, ct);
-    private async Task<T> SendAsync<T>(IRequest<T> request, CancellationToken ct = default) {
-        await using var scope = _scopeFactory.CreateAsyncScope();
-        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-        return await mediator.Send(request, ct);
-    }
+    /// <summary>Sends a request on a background thread; the caller resumes on its own context.</summary>
+    private Task<T> SendAsync<T>(IRequest<T> request, CancellationToken ct = default) =>
+        Task.Run(async () => {
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+            return await mediator.Send(request, ct);
+        }, ct);
 }

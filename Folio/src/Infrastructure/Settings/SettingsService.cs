@@ -85,6 +85,7 @@ internal sealed class SettingsService(string filePath) : ISettingsService {
         settings.IgnoredLibraries = MapList(settings.IgnoredLibraries, map);
         settings.ImportFolderByLibrary = MapKeys(settings.ImportFolderByLibrary, map);
         settings.DropboxFolderByLibrary = MapKeys(settings.DropboxFolderByLibrary, map);
+        settings.AuthorFilterByLibrary = MapKeys(settings.AuthorFilterByLibrary, map);
     }
 
     /// <summary>Maps the paths and removes case-insensitive duplicates.</summary>

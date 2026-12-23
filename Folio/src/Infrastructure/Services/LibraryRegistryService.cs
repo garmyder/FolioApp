@@ -157,7 +157,8 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
         // Non-short-circuit on purpose: both dictionaries must be cleaned.
         var importRemoved = _settings.ImportFolderByLibrary.Remove(path);
         var dropboxRemoved = _settings.DropboxFolderByLibrary.Remove(path);
-        return importRemoved || dropboxRemoved;
+        var filterRemoved = _settings.AuthorFilterByLibrary.Remove(path);
+        return importRemoved || dropboxRemoved || filterRemoved;
     }
 
     /// <summary>Moves <paramref name="path"/> to the front of the MRU list and marks it current.</summary>

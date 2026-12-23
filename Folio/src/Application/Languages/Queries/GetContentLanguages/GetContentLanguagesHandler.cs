@@ -10,5 +10,5 @@ internal sealed class GetContentLanguagesHandler(IUnitOfWork uow)
     : IRequestHandler<GetContentLanguagesQuery, IReadOnlyList<LanguageDto>> {
     public async Task<IReadOnlyList<LanguageDto>> Handle(
         GetContentLanguagesQuery request, CancellationToken ct) =>
-        await uow.Books.GetAllLanguagesAsync(ct);
+        await uow.Books.GetAllLanguagesAsync(ct: ct); // whole library, no author scope
 }

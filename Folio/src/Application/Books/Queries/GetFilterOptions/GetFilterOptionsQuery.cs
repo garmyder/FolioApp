@@ -5,7 +5,9 @@ using MediatR;
 
 namespace Folio.Application.Books.Queries.GetFilterOptions;
 
-public sealed record GetFilterOptionsQuery : IRequest<FilterOptionsDto>;
+/// <param name="AuthorIds">Authors that limit the counters; <c>null</c> means the whole library.</param>
+public sealed record GetFilterOptionsQuery(IReadOnlyList<long>? AuthorIds = null)
+    : IRequest<FilterOptionsDto>;
 
 public sealed record FilterOptionsDto(
     IReadOnlyList<LanguageDto> Languages,
