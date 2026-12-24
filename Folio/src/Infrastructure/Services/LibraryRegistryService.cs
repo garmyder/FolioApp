@@ -174,4 +174,32 @@ public sealed class LibraryRegistryService : ILibraryRegistryService {
         a is not null && b is not null && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
     private Task PersistAsync() => _settingsService.SaveAsync(_settings);
+
+    // src/Infrastructure/Services/LibraryRegistryService.cs
+
+    public async Task RenameCurrentAsync(string newPath, CancellationToken ct = default) {
+        var oldPath = _settings.CurrentLibraryFilePath
+                      ?? throw new InvalidOperationException("There is no active library to rename.");
+
+        _settings.RecentLibraries.RemoveAll(p => IsSamePath(p, oldPath));
+        SetCurrentInternal(newPath);
+        MoveFolderEntries(oldPath, _settings.CurrentLibraryFilePath!);
+
+        await PersistAsync();
+    }
+
+    /// <summary>Re-keys the per-library entries (import, dropbox, authors filter) to the new library path.</summary>
+    private void MoveFolderEntries(string oldPath, string newPath) {
+        MoveEntry(_settings.ImportFolderByLibrary, oldPath, newPath);
+        MoveEntry(_settings.DropboxFolderByLibrary, oldPath, newPath);
+        MoveEntry(_settings.AuthorFilterByLibrary, oldPath, newPath);
+    }
+
+    /// <summary>Moves a value to a new key; without a source value, drops any stale entry of the new key.</summary>
+    private static void MoveEntry(Dictionary<string, string> map, string oldKey, string newKey) {
+        if (map.Remove(oldKey, out var value))
+            map[newKey] = value;
+        else
+            map.Remove(newKey);
+    }
 }

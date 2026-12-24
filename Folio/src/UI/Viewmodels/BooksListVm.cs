@@ -454,7 +454,7 @@ public sealed partial class BooksListVm : ObservableObject {
         var targets = ResolveTargets(book);
         if (targets.Count == 0) return;
 
-        var result = NewCollectionWindow.ShowDialogFor(System.Windows.Application.Current.MainWindow);
+        var result = CollectionNameWindow.ShowDialogFor(System.Windows.Application.Current.MainWindow);
         if (result is null) return;
 
         try {

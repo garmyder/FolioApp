@@ -1,4 +1,4 @@
-﻿// src/UI/Views/NewCollectionWindow.xaml.cs
+﻿// src/UI/Views/CollectionNameWindow.xaml.cs
 
 using System.Windows;
 using Folio.UI.ViewModels;
@@ -10,10 +10,10 @@ namespace Folio.UI.Views;
 /// Use <see cref="ShowDialogFor"/> as the single entry point; it returns the
 /// resulting name/description only when the user confirmed.
 /// </summary>
-public partial class NewCollectionWindow {
+public partial class CollectionNameWindow {
     private readonly NewCollectionVm _vm;
 
-    public NewCollectionWindow(NewCollectionVm vm) {
+    public CollectionNameWindow(NewCollectionVm vm) {
         InitializeComponent();
         _vm = vm;
         DataContext = vm;
@@ -34,7 +34,7 @@ public partial class NewCollectionWindow {
     public static (string Name, string? Description)? ShowDialogFor(
         Window? owner, long? collectionId = null, string? initialName = null, string? initialDescription = null) {
         var vm = new NewCollectionVm(collectionId, initialName, initialDescription);
-        var window = new NewCollectionWindow(vm) { Owner = owner };
+        var window = new CollectionNameWindow(vm) { Owner = owner };
 
         var confirmed = window.ShowDialog();
 

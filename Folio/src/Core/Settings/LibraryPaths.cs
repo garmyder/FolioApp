@@ -28,9 +28,12 @@ public static class LibraryPaths {
     /// <summary>Whether <see cref="Configure"/> has been called for the current process.</summary>
     public static bool IsConfigured => _librariesFolderName is not null;
 
-    /// <summary>Builds the full path for a library named <paramref name="libraryName"/>. Does not touch the file system.</summary>
-    public static string BuildFilePath(string libraryName) =>
-        Path.Combine(LibrariesFolder, $"{libraryName}.db");
+    /// <summary>
+    /// Builds the full path for a library named <paramref name="libraryName"/> in <paramref name="folder"/>
+    /// (<see cref="LibrariesFolder"/> by default). Does not touch the file system.
+    /// </summary>
+    public static string BuildFilePath(string libraryName, string? folder = null) =>
+        Path.Combine(folder ?? LibrariesFolder, $"{libraryName}.db");
 
     /// <summary>Whether a library with this name already exists in <see cref="LibrariesFolder"/>.</summary>
     public static bool Exists(string libraryName) => File.Exists(BuildFilePath(libraryName));

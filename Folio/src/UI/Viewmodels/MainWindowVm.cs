@@ -117,6 +117,7 @@ public sealed partial class MainWindowVm : ObservableObject {
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ImportBooksCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenGenreMappingCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RenameLibraryCommand))]
     private bool _hasLibrary;
 
     /// <summary>
@@ -330,7 +331,7 @@ public sealed partial class MainWindowVm : ObservableObject {
 
     [RelayCommand]
     private async Task CreateLibraryAsync(CancellationToken ct = default) {
-        var path = CreateLibraryWindow.ShowDialogFor(System.Windows.Application.Current.MainWindow!);
+        var path = LibraryNameWindow.ShowDialogFor(System.Windows.Application.Current.MainWindow!);
         if (path is null) return;
 
         Directory.CreateDirectory(LibraryPaths.LibrariesFolder);
@@ -606,24 +607,33 @@ public sealed partial class MainWindowVm : ObservableObject {
     }
 
     /// <summary>
-    /// Runs <paramref name="dbFilePath"/> through <see cref="ILibrarySwitchService"/> and reports
-    /// the outcome via the status bar. Shared by CreateLibraryAsync, OpenLibraryAsync and
-    /// OpenRecentLibraryAsync — the only difference between them is which UI produced the path.
+    /// Switches to <paramref name="dbFilePath"/>. Shared by CreateLibraryAsync and
+    /// OpenRecentLibraryAsync, which differ only in how the path was chosen.
     /// </summary>
-    private async Task SwitchLibraryAsync(string dbFilePath, CancellationToken ct) {
-        _statusBar.ReportProgress("Switching library...");
+    private Task SwitchLibraryAsync(string dbFilePath, CancellationToken ct) =>
+        ApplyLibraryChangeAsync("Switching library...", "Failed to switch library", async () => {
+            await _librarySwitchService.SwitchToAsync(dbFilePath, ct);
+            _newAuthors.Clear(); // highlights belong to the previous library
+        }, ct);
+
+    /// <summary>
+    /// Runs a change of the active library, reports its outcome via the status bar
+    /// and reloads the dependent views on success.
+    /// </summary>
+    private async Task ApplyLibraryChangeAsync(
+        string progressMessage, string failureMessage, Func<Task> change, CancellationToken ct) {
+        _statusBar.ReportProgress(progressMessage);
 
         try {
-            await _librarySwitchService.SwitchToAsync(dbFilePath, ct);
+            await change();
         } catch (Exception ex) {
             _statusBar.CompleteProgress();
-            _statusBar.ShowMessage($"Failed to switch library: {ex.Message}", StatusSeverity.Error);
+            _statusBar.ShowMessage($"{failureMessage}: {ex.Message}", StatusSeverity.Error);
             return;
         }
 
         _statusBar.CompleteProgress();
         HasLibrary = _currentLibrary.HasLibrary;
-        _newAuthors.Clear(); // highlights belong to the previous library
         RefreshRecentLibraries();
         await RefreshAfterLibraryChangeAsync(ct);
     }
@@ -783,6 +793,20 @@ public sealed partial class MainWindowVm : ObservableObject {
     private async Task ClearAuthorFilterAsync() {
         AuthorFilter = string.Empty; // also forgets the saved value and invalidates the tab
         await EnsureFiltersTabInitializedAsync();
+    }
+
+    /// <summary>
+    /// Renames the active library. Disabled when no library is active.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(HasLibrary))]
+    private async Task RenameLibraryAsync(CancellationToken ct = default) {
+        if (_libraryRegistry.CurrentLibraryPath is not { } currentPath) return;
+
+        var newPath = LibraryNameWindow.ShowDialogFor(System.Windows.Application.Current.MainWindow!, currentPath);
+        if (newPath is null) return;
+
+        await ApplyLibraryChangeAsync("Renaming library...", "Failed to rename library",
+            () => _librarySwitchService.RenameCurrentAsync(newPath, ct), ct);
     }
 
     // ── MediatR helpers ──────────────────────────────────────────────────

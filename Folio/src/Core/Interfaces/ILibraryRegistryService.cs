@@ -46,4 +46,10 @@ public interface ILibraryRegistryService {
 
     /// <summary>Removes a path from <see cref="RecentLibraries"/> and persists settings.</summary>
     Task ForgetAsync(string path, CancellationToken ct = default);
+
+    /// <summary>
+    /// Points the registry to <paramref name="newPath"/> after the active library file was renamed,
+    /// carries over its per-library settings and persists them.
+    /// </summary>
+    Task RenameCurrentAsync(string newPath, CancellationToken ct = default);
 }

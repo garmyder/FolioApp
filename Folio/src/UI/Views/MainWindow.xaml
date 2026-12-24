@@ -56,6 +56,7 @@
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_Library">
                 <MenuItem Header="_New" Command="{Binding CreateLibraryCommand}" />
+                <MenuItem Header="_Rename" Command="{Binding RenameLibraryCommand}" />
                 <MenuItem Header="_Switch to" x:Name="OpenLibraryMenuItem" />
                 <MenuItem Header="_Delete" x:Name="DeleteLibraryMenuItem" />
                 <Separator />

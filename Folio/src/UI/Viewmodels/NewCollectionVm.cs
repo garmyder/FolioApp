@@ -7,7 +7,7 @@ using Folio.UI.Views;
 namespace Folio.UI.ViewModels;
 
 /// <summary>
-/// ViewModel backing <see cref="NewCollectionWindow"/>.
+/// ViewModel backing <see cref="CollectionNameWindow"/>.
 /// Used both for creating a new collection and editing an existing one
 /// (when <see cref="CollectionId"/> is set, the window acts in edit mode).
 /// </summary>

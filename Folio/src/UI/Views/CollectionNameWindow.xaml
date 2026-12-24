@@ -1,5 +1,5 @@
 <!-- src/UI/Views/NewCollectionWindow.xaml -->
-<Window x:Class="Folio.UI.Views.NewCollectionWindow"
+<Window x:Class="Folio.UI.Views.CollectionNameWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"

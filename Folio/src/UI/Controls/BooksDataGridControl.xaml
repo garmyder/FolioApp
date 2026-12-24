@@ -327,7 +327,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Rating -->
-                <DataGridTemplateColumn Header="Rating" Width="60" MinWidth="60" MaxWidth="60"
+                <DataGridTemplateColumn Header="Rating" Width="45" MinWidth="45" MaxWidth="45"
                                         CanUserSort="False">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate DataType="{x:Type vm:BookDetailsVm}">

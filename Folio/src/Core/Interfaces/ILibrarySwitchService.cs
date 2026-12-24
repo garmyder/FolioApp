@@ -34,4 +34,10 @@ public interface ILibrarySwitchService {
     /// <see cref="ILibraryRegistryService.ForgetAsync"/> themselves once deletion succeeds.
     /// </summary>
     Task DeleteLibraryFileAsync(string dbFilePath, CancellationToken ct = default);
+
+    /// <summary>
+    /// Renames the active library file to <paramref name="newDbFilePath"/>, restarting plugins around the move.
+    /// Waits for a running import or dropbox pass to finish.
+    /// </summary>
+    Task RenameCurrentAsync(string newDbFilePath, CancellationToken ct = default);
 }

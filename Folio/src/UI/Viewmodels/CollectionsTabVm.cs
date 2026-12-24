@@ -140,7 +140,7 @@ public sealed partial class CollectionsTabVm : ObservableObject {
 
     [RelayCommand]
     private async Task CreateCollection(CancellationToken ct = default) {
-        var result = NewCollectionWindow.ShowDialogFor(System.Windows.Application.Current.MainWindow);
+        var result = CollectionNameWindow.ShowDialogFor(System.Windows.Application.Current.MainWindow);
         if (result is null) return;
 
         try {
@@ -167,7 +167,7 @@ public sealed partial class CollectionsTabVm : ObservableObject {
         var target = item ?? SelectedCollection;
         if (target is null) return;
 
-        var result = NewCollectionWindow.ShowDialogFor(
+        var result = CollectionNameWindow.ShowDialogFor(
             System.Windows.Application.Current.MainWindow,
             target.CollectionId, target.Name, target.Description);
         if (result is null) return;

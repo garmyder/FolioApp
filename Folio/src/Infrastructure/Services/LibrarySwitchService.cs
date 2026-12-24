@@ -47,28 +47,35 @@ public sealed class LibrarySwitchService(
             // a failure here (corrupted file, incompatible schema) must leave everything as-is.
             await MigrateAsync(dbFilePath, ct);
 
-            // Snapshot up front: ResetInstanceAsync mutate PluginManager's internal
-            // dictionary, so re-querying LoadedPlugins mid-loop would be unsafe.
-            var handles = pluginManager.LoadedPlugins;
-
-            var survivors = new List<PluginHandle>(handles.Count);
-            foreach (var handle in handles) {
-                var reset = await DisableAndResetAsync(handle, ct);
-                if (reset is not null) survivors.Add(reset);
-            }
-
-            // Switch only after every plugin has stopped issuing new work against the old
-            // connection — and before any survivor's Initialize/EnableAsync runs, so a plugin
-            // that queries the DB during activation sees the new library, not the old one.
-            currentLibrary.SetLibrary(dbFilePath);
-
-            foreach (var handle in survivors)
-                await ReactivateAsync(handle, ct);
+            // Switch only after every plugin has stopped issuing new work against the old connection.
+            await RestartPluginsAsync(() => {
+                currentLibrary.SetLibrary(dbFilePath);
+                return Task.CompletedTask;
+            }, ct);
 
             await libraryRegistry.SetCurrentLibraryAsync(dbFilePath, ct);
         }
 
         await PublishSwitchedNotificationAsync(dbFilePath, ct);
+    }
+
+    public async Task RenameCurrentAsync(string newDbFilePath, CancellationToken ct = default) {
+        // Exclusive for the same reason as a switch: no import or dropbox pass may use the file.
+        using (await gate.EnterAsync(ct)) {
+            var oldDbFilePath = currentLibrary.DbFilePath
+                ?? throw new InvalidOperationException("There is no active library to rename.");
+
+            await RestartPluginsAsync(async () => {
+                // Pooled idle connections keep the file locked on Windows.
+                SqliteConnection.ClearAllPools();
+                MoveDatabaseFiles(oldDbFilePath, newDbFilePath);
+
+                currentLibrary.SetLibrary(newDbFilePath);
+                await libraryRegistry.RenameCurrentAsync(newDbFilePath, ct);
+            }, ct);
+        }
+
+        await PublishSwitchedNotificationAsync(newDbFilePath, ct);
     }
 
     public Task DeleteLibraryFileAsync(string dbFilePath, CancellationToken ct = default) {
@@ -89,6 +96,41 @@ public sealed class LibrarySwitchService(
         }
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Disables and resets all loaded plugins, applies <paramref name="changeLibrary"/> and reactivates them.
+    /// Plugins are reactivated even if the change fails, so they never stay disabled.
+    /// </summary>
+    private async Task RestartPluginsAsync(Func<Task> changeLibrary, CancellationToken ct) {
+        // Snapshot up front: ResetInstanceAsync mutates PluginManager's internal
+        // dictionary, so re-querying LoadedPlugins mid-loop would be unsafe.
+        var handles = pluginManager.LoadedPlugins;
+
+        var survivors = new List<PluginHandle>(handles.Count);
+        foreach (var handle in handles) {
+            var reset = await DisableAndResetAsync(handle, ct);
+            if (reset is not null) survivors.Add(reset);
+        }
+
+        try {
+            await changeLibrary();
+        } finally {
+            foreach (var handle in survivors)
+                await ReactivateAsync(handle, CancellationToken.None);
+        }
+    }
+
+    /// <summary>Moves a database file together with its SQLite sidecar files.</summary>
+    private static void MoveDatabaseFiles(string source, string target) {
+        File.Move(source, target);
+
+        foreach (var suffix in SqliteSidecarSuffixes) {
+            if (File.Exists(source + suffix))
+                File.Move(source + suffix, target + suffix, overwrite: true);
+            else if (!IsSamePath(source, target))
+                File.Delete(target + suffix); // a stale sidecar must not be applied to the renamed database
+        }
     }
 
     /// <summary>Disables and resets one plugin; on any failure, logs and removes it instead of aborting the switch.</summary>
