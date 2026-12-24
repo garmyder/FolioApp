@@ -569,7 +569,7 @@
                                          TextDecorations="Underline"
                                          Cursor="Hand"
                                          ToolTip="Show in Explorer"
-                                         HorizontalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Hidden"
                                          PreviewMouseLeftButtonUp="FilePath_PreviewMouseLeftButtonUp" />
 
                                 <TextBlock Grid.Column="1" Margin="8,0,0,0"
