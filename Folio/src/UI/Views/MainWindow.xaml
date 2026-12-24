@@ -125,7 +125,9 @@
                     <Run>
                         <Run.Style>
                             <Style TargetType="Run">
-                                <Setter Property="Text" Value=": " />
+                                <!-- SourceCollection ignores the list filter, so this is the library total -->
+                                <Setter Property="Text"
+                                        Value="{Binding AuthorsView.SourceCollection.Count, Mode=OneWay, StringFormat=': {0} authors, '}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding StatusBar.LibraryName}" Value="{x:Null}">
                                         <Setter Property="Text" Value="" />
@@ -220,6 +222,7 @@
                             </ListView.ContextMenu>
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Style.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <!-- highlight is handled by the default theme; placeholder trigger for future styling -->
@@ -246,14 +249,16 @@
                                                     behaviors:ListViewColumnStretchBehavior.Stretch="True">
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate DataType="{x:Type vm:AuthorListItemVm}">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding Name}" Opacity="{Binding NameOpacity}" VerticalAlignment="Center" />
-                                                    <Border Margin="6,0,0,0" Padding="5,0" CornerRadius="7"
+                                                <DockPanel>
+                                                    <!-- Docked first so a long name is trimmed instead of pushing the badge out -->
+                                                    <Border DockPanel.Dock="Right" Margin="6,0,0,0" Padding="5,0" CornerRadius="7"
                                                             Background="{StaticResource NewAuthorBrush}" VerticalAlignment="Center"
                                                             Visibility="{Binding IsNew, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                         <TextBlock Text="new" Foreground="White" FontSize="10" FontWeight="SemiBold" />
                                                     </Border>
-                                                </StackPanel>
+                                                    <TextBlock Text="{Binding Name}" Opacity="{Binding NameOpacity}" VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
                                             </DataTemplate>
                                         </GridViewColumn.CellTemplate>
                                     </GridViewColumn>

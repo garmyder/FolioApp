@@ -2,7 +2,6 @@
 
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace Folio.UI.Behaviors;
 
@@ -40,39 +39,32 @@ public static class ListViewColumnStretchBehavior {
     private static void OnEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
         if (d is not ListView lv) return;
 
+        var handler = new ScrollChangedEventHandler(OnScrollChanged);
         if ((bool)e.NewValue)
-            lv.SizeChanged += OnSizeChanged;
+            lv.AddHandler(ScrollViewer.ScrollChangedEvent, handler);
         else
-            lv.SizeChanged -= OnSizeChanged;
+            lv.RemoveHandler(ScrollViewer.ScrollChangedEvent, handler);
     }
 
-    private static void OnSizeChanged(object sender, SizeChangedEventArgs e) {
-        if (sender is not ListView lv) return;
-        if (lv.View is not GridView gv || gv.Columns.Count < 2) return;
-
-        var scrollViewer = GetScrollViewer(lv);
-        var scrollBarWidth = scrollViewer?.ActualWidth > 0
-            ? lv.ActualWidth - scrollViewer.ActualWidth
-            : SystemParameters.VerticalScrollBarWidth;
-
-        var availableWidth = lv.ActualWidth
-                             - (lv.BorderThickness.Left + lv.BorderThickness.Right)
-                             - (lv.Padding.Left + lv.Padding.Right)
-                             - scrollBarWidth;
-
-        var stretchColumn = gv.Columns.FirstOrDefault(GetStretch) ?? gv.Columns[0];
-        var fixedWidth = gv.Columns.Where(c => c != stretchColumn).Sum(c => c.ActualWidth);
-        var stretch = Math.Max(0, availableWidth - fixedWidth - ColumnPadding);
-        stretchColumn.Width = stretch;
+    /// <summary>
+    /// Re-stretches the column whenever the viewport width changes: on the first layout, on resize,
+    /// and when the vertical scrollbar appears or disappears.
+    /// </summary>
+    private static void OnScrollChanged(object sender, ScrollChangedEventArgs e) {
+        // The GridView header has its own nested ScrollViewer; only the ListView's one is relevant.
+        if (sender is ListView lv
+            && e.OriginalSource is ScrollViewer viewer
+            && viewer.TemplatedParent == lv
+            && e.ViewportWidthChange != 0)
+            StretchColumn(lv, viewer.ViewportWidth);
     }
 
-    private static ScrollViewer? GetScrollViewer(DependencyObject obj) {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(obj); i++) {
-            var child = VisualTreeHelper.GetChild(obj, i);
-            if (child is ScrollViewer sv) return sv;
-            var result = GetScrollViewer(child);
-            if (result is not null) return result;
-        }
-        return null;
+    /// <summary>Gives the stretch column all the viewport width not taken by the fixed columns.</summary>
+    private static void StretchColumn(ListView lv, double viewportWidth) {
+        if (lv.View is not GridView { Columns: { Count: > 1 } columns }) return;
+
+        var stretchColumn = columns.FirstOrDefault(GetStretch) ?? columns[0];
+        var fixedWidth = columns.Where(c => c != stretchColumn).Sum(c => c.ActualWidth);
+        stretchColumn.Width = Math.Max(0, viewportWidth - fixedWidth - ColumnPadding);
     }
 }
